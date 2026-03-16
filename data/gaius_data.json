@@ -1,0 +1,70 @@
+{
+    "meta": {
+        "name": "Gaius",
+        "species": "Half-Elf",
+        "background": "Guild Artisan / Guild Merc"
+    },
+    "levels": {
+        "Bard": 1,
+        "Warlock": 1
+    },
+    "stats": {
+        "STR": 8,
+        "DEX": 14,
+        "CON": 14,
+        "INT": 11,
+        "WIS": 12,
+        "CHA": 17
+    },
+    "vitals": {
+        "hp_max": 17,
+        "hp_current": 17,
+        "ac": 13,
+        "speed": 30
+    },
+    "wealth": {
+        "gp": 34
+    },
+    "proficiencies": {
+        "skills": [
+            "Deception",
+            "Insight",
+            "Investigation",
+            "Medicine",
+            "Perception",
+            "Performance",
+            "Persuasion"
+        ],
+        "saves": [
+            "DEX",
+            "CHA"
+        ]
+    },
+    "resources": {
+        "bardic_inspiration": 3,
+        "slots_bard_l1": 2,
+        "slots_pact_l1": 1
+    },
+    "inventory": [
+        {
+            "name": "Leather Armor",
+            "weight": 10
+        },
+        {
+            "name": "Dagger",
+            "weight": 1
+        },
+        {
+            "name": "Dead Beholder, sown together",
+            "weight": 0
+        },
+        {
+            "name": "Alchemist's Supplies",
+            "weight": 8
+        },
+        {
+            "name": "Lute",
+            "weight": 2
+        }
+    ]
+}
