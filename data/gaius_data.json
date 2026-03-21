@@ -75,15 +75,6 @@
     ],
     "known_cantrips": [
         {
-            "name": "Mage Hand",
-            "school": "Conjuration",
-            "time": "1 Action",
-            "range": "30 ft",
-            "comp": "V, S",
-            "duration": "1 min",
-            "desc": "A spectral hand that can carry 10 lbs and manipulate objects from a distance."
-        },
-        {
             "name": "Vicious Mockery",
             "school": "Enchantment",
             "time": "1 Action",
@@ -118,6 +109,15 @@
             "comp": "V, S",
             "duration": "Instant",
             "desc": "Stabilize a creature at 0 HP. If it's already stable, it regains 1 HP."
+        },
+        {
+            "name": "Mind Sliver",
+            "school": "Enchantment",
+            "time": "1 Action",
+            "range": "60 feet",
+            "comp": "V",
+            "duration": "1 round",
+            "desc": "1d6 psychic damage and target subtracts 1d4 from its next saving throw (INT save)."
         }
     ],
     "known_spells": [
