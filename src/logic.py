@@ -1,8 +1,9 @@
 import json
 import os
 
-DATA_PATH = "data/gaius_data.json"
-
+# This ensures the path is always correct relative to the script location
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA_PATH = os.path.join(BASE_DIR, "data", "gaius_data.json")
 
 
 def get_modifier(score):
@@ -35,33 +36,6 @@ def calculate_spell_stats(char_data):
         "attack": prof + cha_mod        # Result: +5 [cite: 502, 503]
     }
 
-def calculate_skills(char_data):
-    """
-    Automates skill bonuses. Handles proficiency and Jack of All Trades.
-    """
-    prof = get_proficiency_bonus(char_data['levels'])
-    skills = {}
-    
-    # This is a mapping of which stat governs which skill
-    skill_map = {
-        "Acrobatics": "DEX", "Deception": "CHA", 
-        "Insight": "WIS", "Performance": "CHA", "Persuasion": "CHA"
-    }
-    
-    for skill, stat in skill_map.items():
-        base_mod = get_modifier(char_data['stats'][stat])
-        
-        # Add Proficiency if in the list
-        if skill in char_data['proficiencies']['skills']:
-            skills[skill] = base_mod + prof
-        # Jack of All Trades (Unlock at Bard Level 2)
-        elif char_data['levels'].get('Bard', 0) >= 2:
-            skills[skill] = base_mod + (prof // 2)
-        else:
-            skills[skill] = base_mod
-            
-    return skills
-
 # src/logic.py
 
 def short_rest(char_data):
@@ -88,3 +62,38 @@ def long_rest(char_data):
     char_data["resources"]["bardic_inspiration"] = 3
     
     return char_data
+
+def calculate_saves(char_data):
+    """Calculates all 6 saving throw bonuses[cite: 302]."""
+    prof = get_proficiency_bonus(char_data['levels'])
+    saves = {}
+    for stat in ["STR", "DEX", "CON", "INT", "WIS", "CHA"]:
+        base_mod = get_modifier(char_data['stats'][stat])
+        bonus = base_mod + (prof if stat in char_data['proficiencies']['saves'] else 0)
+        saves[stat] = bonus
+    return saves
+
+
+def calculate_all_skills(char_data):
+    """Calculates all 18 standard D&D skills ."""
+    prof = get_proficiency_bonus(char_data['levels'])
+    skill_map = {
+        "Acrobatics": "DEX", "Animal Handling": "WIS", "Arcana": "INT",
+        "Athletics": "STR", "Deception": "CHA", "History": "INT",
+        "Insight": "WIS", "Intimidation": "CHA", "Investigation": "INT",
+        "Medicine": "WIS", "Nature": "INT", "Perception": "WIS",
+        "Performance": "CHA", "Persuasion": "CHA", "Religion": "INT",
+        "Sleight of Hand": "DEX", "Stealth": "DEX", "Survival": "WIS"
+    }
+    skills = {}
+    for skill, stat in skill_map.items():
+        base_mod = get_modifier(char_data['stats'][stat])
+        is_prof = skill in char_data['proficiencies']['skills']
+        # Automated math for Proficiency and Jack of All Trades (Bard 2+)
+        if is_prof:
+            skills[skill] = {"bonus": base_mod + prof, "prof": "●"}
+        elif char_data['levels'].get('Bard', 0) >= 2:
+            skills[skill] = {"bonus": base_mod + (prof // 2), "prof": "○"}
+        else:
+            skills[skill] = {"bonus": base_mod, "prof": " "}
+    return skills

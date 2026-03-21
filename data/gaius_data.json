@@ -8,6 +8,10 @@
         "Bard": 1,
         "Warlock": 1
     },
+    "subclasses": {
+        "Bard": null,
+        "Warlock": "The Undying"
+    },
     "stats": {
         "STR": 8,
         "DEX": 14,
@@ -16,6 +20,23 @@
         "WIS": 12,
         "CHA": 17
     },
+    "features": [
+        {
+            "name": "Fey Ancestry",
+            "source": "Race",
+            "desc": "Advantage on saves vs. Charmed; magic can't put you to sleep."
+        },
+        {
+            "name": "Among the Dead",
+            "source": "Warlock (The Undying)",
+            "desc": "Undead must pass a Wis save (DC 13) to attack you. Advantage on saves vs. disease."
+        },
+        {
+            "name": "Bardic Inspiration",
+            "source": "Bard",
+            "desc": "Bonus action to give an ally a 1d6 to add to an ability check, attack roll, or save."
+        }
+    ],
     "vitals": {
         "hp_max": 17,
         "hp_current": 17,
@@ -24,21 +45,6 @@
     },
     "wealth": {
         "gp": 34
-    },
-    "proficiencies": {
-        "skills": [
-            "Deception",
-            "Insight",
-            "Investigation",
-            "Medicine",
-            "Perception",
-            "Performance",
-            "Persuasion"
-        ],
-        "saves": [
-            "DEX",
-            "CHA"
-        ]
     },
     "resources": {
         "bardic_inspiration": 3,
@@ -55,16 +61,131 @@
             "weight": 1
         },
         {
-            "name": "Dead Beholder, sown together",
-            "weight": 0
-        },
-        {
-            "name": "Alchemist's Supplies",
-            "weight": 8
-        },
-        {
             "name": "Lute",
             "weight": 2
+        },
+        {
+            "name": "Component Pouch",
+            "weight": 2
+        },
+        {
+            "name": "Explorer's Pack",
+            "weight": 59
         }
-    ]
+    ],
+    "known_cantrips": [
+        {
+            "name": "Mage Hand",
+            "school": "Conjuration",
+            "time": "1 Action",
+            "range": "30 ft",
+            "comp": "V, S",
+            "duration": "1 min",
+            "desc": "A spectral hand that can carry 10 lbs and manipulate objects from a distance."
+        },
+        {
+            "name": "Vicious Mockery",
+            "school": "Enchantment",
+            "time": "1 Action",
+            "range": "60 ft",
+            "comp": "V",
+            "duration": "Instant",
+            "desc": "Insult a target. They take 1d4 psychic damage and have disadvantage on their next attack (WIS save)."
+        },
+        {
+            "name": "Eldritch Blast",
+            "school": "Evocation",
+            "time": "1 Action",
+            "range": "120 Feet",
+            "comp": "V, S",
+            "duration": "Instant",
+            "desc": "A beam of crackling energy. Make a ranged spell attack for 1d10 force damage."
+        },
+        {
+            "name": "Minor Illusion",
+            "school": "Illusion",
+            "time": "1 Action",
+            "range": "30 feet",
+            "comp": "S, M",
+            "duration": "1 min",
+            "desc": "Create a sound or an image of an object within range."
+        },
+        {
+            "name": "Spare the Dying",
+            "school": "Necromancy",
+            "time": "1 Action",
+            "range": "15 ft",
+            "comp": "V, S",
+            "duration": "Instant",
+            "desc": "Stabilize a creature at 0 HP. If it's already stable, it regains 1 HP."
+        }
+    ],
+    "known_spells": [
+        {
+            "name": "Sleep",
+            "school": "Enchantment",
+            "time": "1 Action",
+            "range": "90 ft",
+            "comp": "V, S, M",
+            "duration": "1 min",
+            "desc": "Roll 5d8; the total is the HP of creatures you can put to sleep."
+        },
+        {
+            "name": "Healing Word",
+            "school": "Evocation",
+            "time": "1 Bonus Action",
+            "range": "60 ft",
+            "comp": "V",
+            "duration": "Instant",
+            "desc": "A creature regains 1d4 + CHA modifier (+3) hit points."
+        },
+        {
+            "name": "Heroism",
+            "school": "Enchantment",
+            "time": "1 Action",
+            "range": "Touch",
+            "comp": "V, S",
+            "duration": "Conc, 1 min",
+            "desc": "Creature immune to fear and gains 3 temp HP at the start of each of its turns."
+        },
+        {
+            "name": "Feather Fall",
+            "school": "Transmutation",
+            "time": "1 Reaction",
+            "range": "60 ft",
+            "comp": "V, M",
+            "duration": "1 min",
+            "desc": "Slow the fall of up to 5 creatures. They take no falling damage."
+        },
+        {
+            "name": "Armor of Agathys",
+            "school": "Abjuration",
+            "time": "1 Action",
+            "range": "Self",
+            "comp": "V, S, M",
+            "duration": "1 hour",
+            "desc": "Gain 5 temp HP. While active, if hit with melee, attacker takes 5 cold damage."
+        },
+        {
+            "name": "Hex",
+            "school": "Enchantment",
+            "time": "1 Bonus Action",
+            "range": "90 feet",
+            "comp": "V, S, M",
+            "duration": "Conc, 1 hour",
+            "desc": "Deal extra 1d6 necrotic damage on hits. Target has disadvantage on one ability check type."
+        }
+    ],
+    "proficiencies": {
+        "saves": [
+            "DEX",
+            "CHA"
+        ],
+        "skills": [
+            "Deception",
+            "Insight",
+            "Performance",
+            "Persuasion"
+        ]
+    }
 }

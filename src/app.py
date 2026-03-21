@@ -1,56 +1,181 @@
+# src/app.py
+
 import streamlit as st
-import sys
-import os
-sys.path.append(os.path.dirname(os.path.abspath(__file__)))
-from data_manager import load_character, save_character, reset_to_default
-from logic import calculate_spell_stats, calculate_skills, short_rest, long_rest
-# 1. Page Config
-st.set_page_config(page_title="Gaius: The Undying Bard", layout="wide")
+from data_manager import save_character, load_character
+from logic import (get_modifier, calculate_spell_stats, 
+                  calculate_all_skills, calculate_saves, short_rest, long_rest)
+from constants import SPELL_LIBRARY
 
-# 2. State Initialization
+# 2. State Initialization (MUST COME BEFORE 'g = ...')
 if "gaius" not in st.session_state:
-    st.session_state.gaius = load_character()
+    data = load_character()
+    if data is None:
+        st.error("❌ Character data file not found! Check your 'data/' folder.")
+        st.stop()
+    
+    # Initialize missing keys if they aren't in your JSON
+    if "known_spells" not in data:
+        data["known_spells"] = []
+        
+    st.session_state.gaius = data
 
+# Now it is safe to define 'g'
 g = st.session_state.gaius
 
-# 3. Get Automated Math
-spell_stats = calculate_spell_stats(g) # Returns DC 13 and Attack +5 
-skills = calculate_skills(g)           # Returns your +5 Performance, etc. [cite: 349]
+spell_stats = calculate_spell_stats(g)
+all_skills = calculate_all_skills(g)
+saves = calculate_saves(g)
+init_mod = get_modifier(g['stats']['DEX']) # Result: +2 
 
-# 4. Header Section
-st.title(f"🎭 {g['meta']['name']}")
-st.caption(f"{g['meta']['species']} | Bard {g['levels']['Bard']} / Warlock {g['levels']['Warlock']}")
-
-# 5. Combat "Cheat Sheet"
-col1, col2 = st.columns(2)
-with col1:
-    st.error(f"### 🛡️ Spell DC: {spell_stats['dc']}")
-    st.caption("Undead must pass this WIS save (Among the Dead).") #[cite: 140, 501]
-
-with col2:
-    st.success(f"### ⚔️ Spell Attack: +{spell_stats['attack']}")
-    st.caption("Add this to your d20 roll for Eldritch Blast.") #[cite: 377, 503]
-
-st.divider()
-
-# 6. Inventory Logic (The Weight Watcher)
-total_weight = sum(item['weight'] for item in g['inventory']) # [cite: 427]
-capacity = g['stats']['STR'] * 15 # Strength 8 * 15 = 120 lbs [cite: 293, 427]
-
+# --- SIDEBAR: VITALS & RESTS ---
 st.sidebar.header("🩹 Recovery")
+hp_col1, hp_col2 = st.sidebar.columns(2)
+new_hp = hp_col1.number_input("HP", value=g['vitals']['hp_current'])
+if new_hp != g['vitals']['hp_current']:
+    g['vitals']['hp_current'] = new_hp
+    save_character(g)
+
+hp_col2.metric("Max HP", g['vitals']['hp_max'])
 
 if st.sidebar.button("Short Rest"):
-    st.session_state.gaius = short_rest(st.session_state.gaius)
-    save_character(st.session_state.gaius)
-    st.toast("Pact Magic Refreshed!", icon="💀")
+    g = short_rest(g)
+    save_character(g)
+    st.toast("Pact Slot Refreshed!")
 
 if st.sidebar.button("Long Rest"):
-    st.session_state.gaius = long_rest(st.session_state.gaius)
-    save_character(st.session_state.gaius)
-    st.sidebar.success("Long Rest Complete!")
+    g = long_rest(g)
+    save_character(g)
     st.rerun()
 
-st.sidebar.header("🎒 Inventory")
-st.sidebar.progress(total_weight / capacity, text=f"{total_weight}/{capacity} lbs")
-if total_weight > capacity:
-    st.sidebar.warning("⚠️ You are encumbered!")
+# --- MAIN DASHBOARD ---
+st.title(f"🎭 {g['meta']['name']}")
+
+# Top Row Metrics [cite: 314, 316, 357]
+m1, m2, m3, m4 = st.columns(4)
+m1.metric("Armor Class", g['vitals']['ac'])
+m2.metric("Initiative", f"+{init_mod}")
+m3.metric("Spell DC", spell_stats['dc'])
+m4.metric("Spell Attack", f"+{spell_stats['attack']}")
+
+tab_combat, tab_trackers, tab_skills, tab_spells, tab_features= st.tabs(["⚔️ Actions", "🧪 Trackers", "📊 Skills & Saves", "📖 Spells", "Features"])
+
+with tab_trackers:
+    col_b, col_p = st.columns(2)
+    # Bard Slot Tracking [cite: 527]
+    with col_b:
+        st.subheader("Bard Slots (Lvl 1)")
+        st.write(f"Remaining: **{g['resources']['slots_bard_l1']} / 2**")
+        if st.button("Use Bard Slot") and g['resources']['slots_bard_l1'] > 0:
+            g['resources']['slots_bard_l1'] -= 1
+            save_character(g)
+            st.rerun()
+
+    # Pact Magic Tracking [cite: 527]
+    with col_p:
+        st.subheader("Pact Slots (Lvl 1)")
+        st.write(f"Remaining: **{g['resources']['slots_pact_l1']} / 1**")
+        if st.button("Use Pact Slot") and g['resources']['slots_pact_l1'] > 0:
+            g['resources']['slots_pact_l1'] -= 1
+            save_character(g)
+            st.rerun()
+
+with tab_skills:
+    # Display Saving Throws [cite: 302]
+    st.subheader("Saving Throws")
+    save_cols = st.columns(3)
+    for i, (stat, bonus) in enumerate(saves.items()):
+        is_p = "●" if stat in g['proficiencies']['saves'] else " "
+        save_cols[i % 3].write(f"{is_p} **{stat}:** +{bonus}")
+    
+    st.divider()
+    
+    # Display All Skills 
+    st.subheader("Skills")
+    skill_cols = st.columns(3)
+    for i, (name, data) in enumerate(all_skills.items()):
+        skill_cols[i % 3].write(f"{data['prof']} **{name}:** +{data['bonus']}")
+
+
+with tab_spells:
+
+    col_left, col_right = st.columns(2)
+
+    with col_left:
+        st.subheader("✨ Cantrips")
+        # Direct access to the cantrips list
+        for i, spell in enumerate(g.get("known_cantrips", [])):
+            with st.expander(f"{spell['name']}"):
+                st.caption(f"{spell['school']} | {spell['range']}")
+                st.write(spell['desc'])
+                if st.button("Forget", key=f"del_can_{i}"):
+                    g["known_cantrips"].pop(i)
+                    save_character(g)
+                    st.rerun()
+
+    with col_right:
+        st.subheader("🔥 1st Level Spells")
+        # Direct access to the leveled spells list
+        for i, spell in enumerate(g.get("known_spells", [])):
+            with st.expander(f"{spell['name']}"):
+                st.caption(f"{spell['school']} | {spell['range']}")
+                st.write(spell['desc'])
+                if st.button("Forget", key=f"del_lvl_{i}"):
+                    g["known_spells"].pop(i)
+                    save_character(g)
+                    st.rerun()
+
+    st.divider()
+    st.subheader("➕ Learn New Magic")
+    
+    # 1. First, create the menus to define c_choice and l_choice
+    col_sel1, col_sel2 = st.columns(2)
+    with col_sel1:
+        # These choices must match the keys in your SPELL_LIBRARY in constants.py
+        c_choice = st.selectbox("Select Class", ["Bard", "Warlock"])
+    with col_sel2:
+        l_choice = st.selectbox("Select Level", ["Cantrips", "Level 1"])
+
+    # 2. Define 'picked' by getting the names from your library
+    available_options = [s['name'] for s in SPELL_LIBRARY[c_choice][l_choice]]
+    picked = st.selectbox("Choose a Spell", available_options)
+
+    # 3. NOW place your snippet here
+    if st.button("Add to Character"):
+        # This looks up the full data (desc, range, etc.) for the name 'picked'
+        spell_data = next(s for s in SPELL_LIBRARY[c_choice][l_choice] if s['name'] == picked)
+        
+        # Decide which list in the JSON to update
+        target_list = "known_cantrips" if l_choice == "Cantrips" else "known_spells"
+        
+        # Initialize the list if it doesn't exist in your JSON yet
+        if target_list not in g:
+            g[target_list] = []
+        
+        # Check if already known to avoid duplicates
+        if picked not in [s['name'] for s in g.get(target_list, [])]:
+            g[target_list].append(spell_data)
+            save_character(g) # Updates your gaius_data.json file
+            st.success(f"✨ Gaius learned {picked}!")
+            st.rerun() # Refresh to show the new spell in the columns below
+        else:
+            st.warning(f"Gaius already knows {picked}.")
+
+with tab_features:
+    st.header("📜 Class & Racial Features")
+
+    # 💀 Subclass Header
+    warlock_sub = g['subclasses'].get('Warlock')
+    if warlock_sub:
+        st.subheader(f"Patron: {warlock_sub}")
+
+    # 🔄 Loop through all features and group them by Source
+    # This automatically handles both Bard and Warlock features
+    sources = sorted(list(set(f['source'] for f in g['features'])))
+
+    for source in sources:
+        st.markdown(f"#### {source}")
+        source_features = [f for f in g['features'] if f['source'] == source]
+        
+        for feat in source_features:
+            with st.expander(feat['name']):
+                st.write(feat['desc'])
