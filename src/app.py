@@ -3,8 +3,8 @@
 import streamlit as st
 from data_manager import save_character, load_character
 from logic import (get_modifier, calculate_spell_stats, 
-                  calculate_all_skills, calculate_saves, short_rest, long_rest)
-from constants import SPELL_LIBRARY
+                  calculate_all_skills, calculate_saves, short_rest, long_rest, calculate_total_weight)
+from constants import SPELL_LIBRARY, ACTION_DATA
 
 # 2. State Initialization (MUST COME BEFORE 'g = ...')
 if "gaius" not in st.session_state:
@@ -57,7 +57,39 @@ m2.metric("Initiative", f"+{init_mod}")
 m3.metric("Spell DC", spell_stats['dc'])
 m4.metric("Spell Attack", f"+{spell_stats['attack']}")
 
-tab_combat, tab_trackers, tab_skills, tab_spells, tab_features= st.tabs(["⚔️ Actions", "🧪 Trackers", "📊 Skills & Saves", "📖 Spells", "Features"])
+tab_actions, tab_trackers, tab_skills, tab_spells, tab_features, tab_inventory= st.tabs(["⚔️ Actions", "🧪 Trackers", "📊 Skills & Saves", "📖 Spells", "📜 Features", "🎒 Inventory"])
+
+with tab_actions:
+    st.header("⚔️ Combat Quick Reference")
+    st.caption("Standard rules for actions, movement, and timing.")
+
+    # Create sub-tabs for the four core categories
+    sub_action, sub_bonus, sub_reaction, sub_move = st.tabs([
+        "Action", "Bonus Action", "Reaction", "Movement"
+    ])
+
+    with sub_action:
+        for act in ACTION_DATA["Actions"]:
+            with st.expander(f"**{act['name']}**"):
+                st.write(act['desc'])
+
+    with sub_bonus:
+        for act in ACTION_DATA["Bonus Actions"]:
+            with st.expander(f"**{act['name']}**"):
+                st.write(act['desc'])
+
+    with sub_reaction:
+        for act in ACTION_DATA["Reactions"]:
+            with st.expander(f"**{act['name']}**"):
+                st.write(act['desc'])
+
+    with sub_move:
+        # Displaying Gaius's specific speed as the only custom bit here
+        st.metric("Walking Speed", f"{g['vitals']['speed']} ft")
+        for act in ACTION_DATA["Movement"]:
+            with st.expander(f"**{act['name']}**"):
+                st.write(act['desc'])
+
 
 with tab_trackers:
     col_b, col_p = st.columns(2)
@@ -179,3 +211,60 @@ with tab_features:
         for feat in source_features:
             with st.expander(feat['name']):
                 st.write(feat['desc'])
+
+with tab_inventory:
+    st.header("Equipment & Loot")
+    
+    # ⚖️ Weight Header
+    # In your Inventory Tab
+    current_weight = calculate_total_weight(g['inventory'])
+    st.write(f"Total Weight: {current_weight} / 120 lbs")
+    capacity = g['stats']['STR'] * 15
+    
+    col_w1, col_w2 = st.columns([3, 1])
+    col_w1.progress(min(current_weight / capacity, 1.0))
+    col_w2.write(f"**{current_weight} / {capacity} lbs**")
+    
+    if current_weight > capacity:
+        st.warning("⚠️ You are Encumbered! (Speed reduced by 10ft)")
+
+    st.divider()
+
+    # ➕ Add Item Section
+    with st.expander("➕ Add New Item"):
+        with st.form("add_item_form"):
+            name = st.text_input("Item Name")
+            c1, c2 = st.columns(2)
+            weight = c1.number_input("Weight (lbs)", min_value=0.0, step=0.1)
+            qty = c2.number_input("Quantity", min_value=1, step=1)
+            
+            if st.form_submit_button("Add to Pack"):
+                if name:
+                    g['inventory'].append({"name": name, "weight": weight, "quantity": qty})
+                    save_character(g)
+                    st.success(f"Added {name}!")
+                    st.rerun()
+
+    st.divider()
+
+    # 🎒 Item List
+    for i, item in enumerate(g['inventory']):
+        # Using columns to create a "row" for each item
+        cols = st.columns([3, 1, 1, 1])
+        cols[0].write(f"**{item['name']}**")
+        cols[1].write(f"{item['weight']} lbs")
+        
+        # Quantity management
+        new_qty = cols[2].number_input("Qty", value=item.get('quantity', 1), key=f"qty_{i}", min_value=0)
+        
+        # If Qty is 0 or Delete is pressed
+        if cols[3].button("🗑️", key=f"del_{i}") or (new_qty == 0):
+            g['inventory'].pop(i)
+            save_character(g)
+            st.rerun()
+            
+        # Update quantity in real-time
+        if new_qty != item.get('quantity', 1):
+            g['inventory'][i]['quantity'] = new_qty
+            save_character(g)
+            st.rerun()

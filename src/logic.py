@@ -97,3 +97,10 @@ def calculate_all_skills(char_data):
         else:
             skills[skill] = {"bonus": base_mod, "prof": " "}
     return skills
+
+# src/logic.py
+
+def calculate_total_weight(inventory):
+    """Calculates weight while accounting for quantity."""
+    # We use .get() for weight just in case an item is missing that key
+    return sum(item.get('weight', 0) * item.get('quantity', 1) for item in inventory)

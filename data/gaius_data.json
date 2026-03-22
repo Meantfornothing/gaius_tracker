@@ -52,26 +52,28 @@
         "slots_pact_l1": 1
     },
     "inventory": [
-        {
-            "name": "Leather Armor",
-            "weight": 10
-        },
-        {
-            "name": "Dagger",
-            "weight": 1
-        },
-        {
-            "name": "Lute",
-            "weight": 2
-        },
-        {
-            "name": "Component Pouch",
-            "weight": 2
-        },
-        {
-            "name": "Explorer's Pack",
-            "weight": 59
-        }
+        { "name": "Leather Armor", "weight": 10, "quantity": 1 },
+        { "name": "Surgeons tools", "weight": 0, "quantity": 1 },
+        { "name": "Small mozaic box with two-headed wurm", "weight": 0, "quantity": 1 },
+        { "name": "bottle of blackwater", "weight": 0, "quantity": 1 },
+        { "name": "Make-shift Bandage", "weight": 0, "quantity": 5 },
+        { "name": "Leather Strips", "weight": 0, "quantity": 5 },
+        { "name": "Dead Beholder, sown together", "weight": 0, "quantity": 1 },
+        { "name": "Dagger", "weight": 1, "quantity": 1 },
+        { "name": "Clothes, Traveler's", "weight": 4, "quantity": 1 },
+        { "name": "Pouch", "weight": 1, "quantity": 1 },
+        { "name": "Torch", "weight": 1, "quantity": 2 },
+        { "name": "Alchemist's Supplies", "weight": 8, "quantity": 1 },
+        { "name": "Drum", "weight": 3, "quantity": 1 },
+        { "name": "Lute", "weight": 2, "quantity": 1 },
+        { "name": "Blanket", "weight": 3, "quantity": 1 },
+        { "name": "Candle", "weight": 0, "quantity": 10 },
+        { "name": "Rations (1 day)", "weight": 2, "quantity": 2 },
+        { "name": "Tinderbox", "weight": 1, "quantity": 1 },
+        { "name": "Waterskin", "weight": 5, "quantity": 1 },
+        { "name": "Block of Incense", "weight": 0, "quantity": 2 },
+        { "name": "Censer", "weight": 0, "quantity": 1 },
+        { "name": "Vestments", "weight": 0, "quantity": 1 }
     ],
     "known_cantrips": [
         {

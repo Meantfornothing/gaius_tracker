@@ -86,3 +86,33 @@ SPELL_LIBRARY = {
         ]
     }
 }
+
+ACTION_DATA = {
+    "Actions": [
+        {"name": "Attack", "desc": "Make one melee or ranged attack."},
+        {"name": "Cast a Spell", "desc": "Cast a spell with a casting time of 1 action."},
+        {"name": "Dash", "desc": "Gain extra movement equal to your speed for the current turn."},
+        {"name": "Disengage", "desc": "Your movement doesn't provoke opportunity attacks for the rest of the turn."},
+        {"name": "Dodge", "desc": "Until your next turn, attack rolls against you have disadvantage if you can see the attacker, and you make DEX saves with advantage."},
+        {"name": "Help", "desc": "Give an ally advantage on an ability check or the next attack roll against a target within 5ft of you."},
+        {"name": "Hide", "desc": "Make a Dexterity (Stealth) check to attempt to hide."},
+        {"name": "Ready", "desc": "Choose a trigger and a response action to take as a reaction."},
+        {"name": "Search/Use Object", "desc": "Devote your attention to finding something or interact with a second object (first is free)."}
+    ],
+    "Bonus Actions": [
+        {"name": "Offhand Attack", "desc": "If you attack with a Light weapon, attack with a different Light weapon in your other hand (no ability mod to damage)."},
+        {"name": "Cast a Spell", "desc": "Cast a spell with a casting time of 1 bonus action (cannot cast a Level 1+ spell with your Action if you do this)."},
+        {"name": "Class Features", "desc": "Use features like **Bardic Inspiration** or **Hex**."}
+    ],
+    "Reactions": [
+        {"name": "Opportunity Attack", "desc": "Attack a creature that leaves your reach without disengaging."},
+        {"name": "Readied Action", "desc": "Take the action you set up with your Ready action."},
+        {"name": "Cast a Spell", "desc": "Cast a spell with a reaction time (e.g., **Hellish Rebuke**, **Silvery Barbs**)."}
+    ],
+    "Movement": [
+        {"name": "Move", "desc": "Move up to your speed (30ft)."},
+        {"name": "Climb/Swim", "desc": "Costs 1 extra foot per foot moved (Half speed)."},
+        {"name": "Drop Prone", "desc": "Costs 0ft. Attacks within 5ft have advantage; others have disadvantage. Your attacks have disadvantage."},
+        {"name": "Stand Up", "desc": "Costs half your movement speed."}
+    ]
+}
