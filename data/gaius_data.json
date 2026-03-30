@@ -2,7 +2,18 @@
     "meta": {
         "name": "Gaius",
         "species": "Half-Elf",
-        "background": "Guild Artisan / Guild Merc"
+        "background": "Guild Artisan / Guild Merc",
+        "portrait": "data/2.png"
+    },
+    "bio": {
+        "appearance": "Half-Elf with a lean build, often smelling like formaldehyde. He has a calm and collected demeanor, with a hint of morbidity in his eyes. He wears practical clothing suitable for his work, but can dress up nicely.",
+        "backstory": "I am Gaius, once a man of medicine and science, skeptic of the irrational. I found my work with keeping the sex workers healthy stimulating; they have a 'calming' presence and appreciate the care and tenderness that they rarely get otherwise. My other interest is with the research of body and soul, how they function and intertwine. Therefore, I spend many a night in the Field of Triumph morgue with the dead, learning and experimenting. The dead bodies are given to me for my purpose, and in return I help with keeping the gladiators of the arena healthy\u2014helping them with exercise, diet, mending wounds, operating, and giving them medicine.\n\nI was born in Waterdeep to a fairly poor family where education was not on the menu, and neither was food. I had to learn to get my own food and therefore I started busking for 'charity' as a boy; I played drums, danced and sang, and I became quite an entertainer. One day while I was roaming the streets, I witnessed a murder. I hid in a barrel for hours; if the murderer had found me, he would have killed me too. With the scene locked down by the Waterdeep Watch, a coroner arrived to investigate the murder scene. Her work was so fascinating and entrancing. My hiding spot was flawless, but as if I myself told her, she knew I was hiding in the barrel and waited for me to show myself after the crime scene was cleaned up. Without the guards knowing it, she waited for me to exit the barrel and grabbed me to question me. I told her everything I had seen and I could not take my eyes off her; I was completely entranced by her. From that day on, I followed her everywhere she went and she mentored me, taught me everything I know. When I was approved by the guild as a member, my mentor gave me a lute as a gift. She said she had 'poured her heart and soul into it.' I never really understood what she meant by it, but it is my most beloved possession.\n\nBy my guild, the Guild of Apothecaries and Physicians, this work is frowned upon\u2014'it is morbid and filthy.' I am seen as an outsider since my training was not academic, but my dedication has made me into one of the best in determining cause of death, at least by natural causes. I have been known to offend my seniors by disagreeing with their diagnosis.\n\nAt first, the dead only spoke to me figuratively, but recently I started practicing my lute in the morgue and strange things have happened, making me believe that there is more to the dead than what can be seen by normal perception. I have always felt accepted by the dead and embraced by their presence compared to some people.",
+        "personality": "Practical, slightly morbid, and surprisingly charming when it benefits himself.",
+        "notes": "....",
+        "allies": "Guild Contact, Volo, and the dead",
+        "enemies": "Elder guild members who disapprove of his methods",
+        "organizations": "Guild of Alchemists, Apothecaries and Physicians",
+        "other": "The Archive of The Unclaimed: Gaius has examined many bodies in his days and nights in the morgue. Once in awhile he feels a special connection with one of them, some kind of sympathy for these people who no one cared for. He tries to honor or pay a homage to them by taking small bones (sometimes teeth) from their bodies, which no one will notice, and he incorporates them into his lute. He has incorporated a bone nut, bone tuning pegs, bone inlays and a bridge made of bone, all from bodies he feel sympathy for. Now these bones are a part of Gaius's music and for every song he has played the souls that these bones belonged to have come alive and talked to him, not as individual people but as a collection of souls or as he like to call it 'the Archive' or 'the Archive of The Unclaimed'. This is his Warlock Patron, they/it tries to influence him to find whoever killed them/it or right their/it wrongs. They/It can whisper to him, tell him secrets and information that only they/it, the dead can know."
     },
     "levels": {
         "Bard": 1,
@@ -35,13 +46,26 @@
             "name": "Bardic Inspiration",
             "source": "Bard",
             "desc": "Bonus action to give an ally a 1d6 to add to an ability check, attack roll, or save."
+        },
+        {
+            "name": "Guild Membership",
+            "source": "Background (Guild Artisan)",
+            "desc": "You are an established member of a guild. You have access to guild halls, can seek help from fellow members, and the guild can provide lodging, food, and legal defense if needed. Membership costs 5 gp per month."
+        },
+        {
+            "name": "The Archive of The Unclaimed",
+            "source": "Warlock Patron",
+            "desc": "Your lute is a reliquary for the forgotten. By incorporating bone nuts, tuning pegs, and inlays from the unclaimed dead, you have created a vessel for their collective soul. These spirits\u2014The Archive\u2014whisper secrets to you, seeking to right the wrongs of their past. They grant you your Warlock powers in exchange for your service as their hands and voice in the world of the living."
         }
     ],
     "vitals": {
         "hp_max": 17,
         "hp_current": 17,
         "ac": 13,
-        "speed": 30
+        "speed": 30,
+        "hit_dice": "1d8",
+        "hit_dice_max": 2,
+        "hit_dice_current": 2
     },
     "wealth": {
         "gp": 34
@@ -52,28 +76,116 @@
         "slots_pact_l1": 1
     },
     "inventory": [
-        { "name": "Leather Armor", "weight": 10, "quantity": 1 },
-        { "name": "Surgeons tools", "weight": 0, "quantity": 1 },
-        { "name": "Small mozaic box with two-headed wurm", "weight": 0, "quantity": 1 },
-        { "name": "bottle of blackwater", "weight": 0, "quantity": 1 },
-        { "name": "Make-shift Bandage", "weight": 0, "quantity": 5 },
-        { "name": "Leather Strips", "weight": 0, "quantity": 5 },
-        { "name": "Dead Beholder, sown together", "weight": 0, "quantity": 1 },
-        { "name": "Dagger", "weight": 1, "quantity": 1 },
-        { "name": "Clothes, Traveler's", "weight": 4, "quantity": 1 },
-        { "name": "Pouch", "weight": 1, "quantity": 1 },
-        { "name": "Torch", "weight": 1, "quantity": 2 },
-        { "name": "Alchemist's Supplies", "weight": 8, "quantity": 1 },
-        { "name": "Drum", "weight": 3, "quantity": 1 },
-        { "name": "Lute", "weight": 2, "quantity": 1 },
-        { "name": "Blanket", "weight": 3, "quantity": 1 },
-        { "name": "Candle", "weight": 0, "quantity": 10 },
-        { "name": "Rations (1 day)", "weight": 2, "quantity": 2 },
-        { "name": "Tinderbox", "weight": 1, "quantity": 1 },
-        { "name": "Waterskin", "weight": 5, "quantity": 1 },
-        { "name": "Block of Incense", "weight": 0, "quantity": 2 },
-        { "name": "Censer", "weight": 0, "quantity": 1 },
-        { "name": "Vestments", "weight": 0, "quantity": 1 }
+        {
+            "name": "Leather Armor",
+            "weight": 10,
+            "quantity": 1
+        },
+        {
+            "name": "Surgeons tools",
+            "weight": 0,
+            "quantity": 1
+        },
+        {
+            "name": "Small mozaic box with two-headed wurm",
+            "weight": 0,
+            "quantity": 1
+        },
+        {
+            "name": "bottle of blackwater",
+            "weight": 0,
+            "quantity": 1
+        },
+        {
+            "name": "Make-shift Bandage",
+            "weight": 0,
+            "quantity": 5
+        },
+        {
+            "name": "Leather Strips",
+            "weight": 0,
+            "quantity": 5
+        },
+        {
+            "name": "Dead Beholder, sown together",
+            "weight": 0,
+            "quantity": 1
+        },
+        {
+            "name": "Dagger",
+            "weight": 1,
+            "quantity": 1
+        },
+        {
+            "name": "Clothes, Traveler's",
+            "weight": 4,
+            "quantity": 1
+        },
+        {
+            "name": "Pouch",
+            "weight": 1,
+            "quantity": 1
+        },
+        {
+            "name": "Torch",
+            "weight": 1,
+            "quantity": 2
+        },
+        {
+            "name": "Alchemist's Supplies",
+            "weight": 8,
+            "quantity": 1
+        },
+        {
+            "name": "Drum",
+            "weight": 3,
+            "quantity": 1
+        },
+        {
+            "name": "Lute",
+            "weight": 2,
+            "quantity": 1
+        },
+        {
+            "name": "Blanket",
+            "weight": 3,
+            "quantity": 1
+        },
+        {
+            "name": "Candle",
+            "weight": 0,
+            "quantity": 10
+        },
+        {
+            "name": "Rations (1 day)",
+            "weight": 2,
+            "quantity": 2
+        },
+        {
+            "name": "Tinderbox",
+            "weight": 1,
+            "quantity": 1
+        },
+        {
+            "name": "Waterskin",
+            "weight": 5,
+            "quantity": 1
+        },
+        {
+            "name": "Block of Incense",
+            "weight": 0,
+            "quantity": 2
+        },
+        {
+            "name": "Censer",
+            "weight": 0,
+            "quantity": 1
+        },
+        {
+            "name": "Vestments",
+            "weight": 0,
+            "quantity": 1
+        }
     ],
     "known_cantrips": [
         {
@@ -160,15 +272,6 @@
             "desc": "Slow the fall of up to 5 creatures. They take no falling damage."
         },
         {
-            "name": "Armor of Agathys",
-            "school": "Abjuration",
-            "time": "1 Action",
-            "range": "Self",
-            "comp": "V, S, M",
-            "duration": "1 hour",
-            "desc": "Gain 5 temp HP. While active, if hit with melee, attacker takes 5 cold damage."
-        },
-        {
             "name": "Hex",
             "school": "Enchantment",
             "time": "1 Bonus Action",
@@ -176,6 +279,15 @@
             "comp": "V, S, M",
             "duration": "Conc, 1 hour",
             "desc": "Deal extra 1d6 necrotic damage on hits. Target has disadvantage on one ability check type."
+        },
+        {
+            "name": "Tasha's Hideous Laughter",
+            "school": "Enchantment",
+            "time": "1 Action",
+            "range": "30 ft",
+            "comp": "V, S, M",
+            "duration": "Conc, 1 min",
+            "desc": "Target falls prone and becomes incapacitated with laughter (WIS save)."
         }
     ],
     "proficiencies": {
@@ -188,6 +300,21 @@
             "Insight",
             "Performance",
             "Persuasion"
+        ],
+        "tools": [
+            "Alchemist's Supplies"
+        ],
+        "languages": [
+            "Common",
+            "Elvish",
+            "Dwarvish"
         ]
+    },
+    "media": [
+    {
+        "title": "Gaius Playing Lute in the Morgue",
+        "path": "data/1.png",
+        "description": "Full image of Gaius"
     }
+    ]
 }

@@ -116,3 +116,22 @@ ACTION_DATA = {
         {"name": "Stand Up", "desc": "Costs half your movement speed."}
     ]
 }
+
+# src/constants.py
+
+CONDITION_DATA = {
+    "Blinded": "You can't see. Attack rolls against you have advantage; your attack rolls have disadvantage.",
+    "Charmed": "You can't attack the charmer. The charmer has advantage on social interactions with you.",
+    "Deafened": "You can't hear and automatically fail ability checks that require hearing.",
+    "Frightened": "Disadvantage on ability checks and attack rolls while the source of fear is in sight. You can't willingly move closer to it.",
+    "Grappled": "Your speed becomes 0. It ends if the grappler is incapacitated or you are moved out of reach.",
+    "Incapacitated": "You can't take actions or reactions.",
+    "Invisible": "Attack rolls against you have disadvantage; your attack rolls have advantage. You are heavily obscured.",
+    "Paralyzed": "Incapacitated. You can't move or speak. Attacks within 5ft are automatic critical hits. Fail STR and DEX saves.",
+    "Petrified": "Transformed into inanimate substance. You weigh 10x more and stop aging. Resistance to all damage.",
+    "Poisoned": "You have disadvantage on attack rolls and ability checks.",
+    "Prone": "Your only movement is crawling. Disadvantage on attack rolls. Attacks within 5ft have advantage; others have disadvantage.",
+    "Restrained": "Speed 0. Attack rolls against you have advantage; your attack rolls have disadvantage. Fail DEX saves.",
+    "Stunned": "Incapacitated, can't move, and can speak only falteringly. Fail STR and DEX saves. Attack rolls against you have advantage.",
+    "Unconscious": "Incapacitated, can't move or speak. You drop whatever you're holding and fall prone. Fail STR and DEX saves. Attacks within 5ft are crits."
+}
