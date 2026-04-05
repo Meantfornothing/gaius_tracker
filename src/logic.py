@@ -1,6 +1,6 @@
 import json
 import os
-
+import streamlit as st
 # This ensures the path is always correct relative to the script location
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_PATH = os.path.join(BASE_DIR, "data", "gaius_data.json")
@@ -35,8 +35,6 @@ def calculate_spell_stats(char_data):
         "dc": 8 + prof + cha_mod,       # Result: 13 [cite: 357]
         "attack": prof + cha_mod        # Result: +5 [cite: 502, 503]
     }
-
-# src/logic.py
 
 def short_rest(char_data):
     """
@@ -73,7 +71,6 @@ def calculate_saves(char_data):
         saves[stat] = bonus
     return saves
 
-
 def calculate_all_skills(char_data):
     """Calculates all 18 standard D&D skills ."""
     prof = get_proficiency_bonus(char_data['levels'])
@@ -98,9 +95,22 @@ def calculate_all_skills(char_data):
             skills[skill] = {"bonus": base_mod, "prof": " "}
     return skills
 
-# src/logic.py
-
 def calculate_total_weight(inventory):
     """Calculates weight while accounting for quantity."""
     # We use .get() for weight just in case an item is missing that key
     return sum(item.get('weight', 0) * item.get('quantity', 1) for item in inventory)
+
+def update_hp_callback():
+    """Updates the character data and saves to disk immediately."""
+    # We grab the character object from session state
+    g = st.session_state.gaius
+    
+    # We grab the new value from the widget's unique KEY
+    # (We will set this key to 'hp_input' in app.py)
+    new_val = st.session_state.hp_input
+    
+    # Update and save
+    g['vitals']['hp_current'] = new_val
+    # Assuming save_character is also in logic.py or imported there
+    from data_manager import save_character # adjust based on where your save func is
+    save_character(g)

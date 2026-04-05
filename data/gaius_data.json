@@ -3,7 +3,8 @@
         "name": "Gaius",
         "species": "Half-Elf",
         "background": "Guild Artisan / Guild Merc",
-        "portrait": "data/2.png"
+        "portrait": "data/2.png",
+        "current_ward": "City of the Dead(The Ancient & Solemn)"
     },
     "bio": {
         "appearance": "Half-Elf with a lean build, often smelling like formaldehyde. He has a calm and collected demeanor, with a hint of morbidity in his eyes. He wears practical clothing suitable for his work, but can dress up nicely.",
@@ -31,6 +32,33 @@
         "WIS": 12,
         "CHA": 17
     },
+    "proficiencies": {
+        "saves": [
+            "DEX",
+            "CHA"
+        ],
+        "skills": [
+            "Deception",
+            "Insight",
+            "Performance",
+            "Persuasion"
+        ],
+        "tools": [
+            "Alchemist's Supplies"
+        ],
+        "languages": [
+            "Common",
+            "Elvish",
+            "Dwarvish"
+        ]
+    },
+    "media": [
+        {
+            "title": "Gaius Playing Lute in the Morgue",
+            "path": "data/1.png",
+            "description": "Full image of Gaius"
+        }
+    ],
     "features": [
         {
             "name": "Fey Ancestry",
@@ -290,31 +318,238 @@
             "desc": "Target falls prone and becomes incapacitated with laughter (WIS save)."
         }
     ],
-    "proficiencies": {
-        "saves": [
-            "DEX",
-            "CHA"
-        ],
-        "skills": [
-            "Deception",
-            "Insight",
-            "Performance",
-            "Persuasion"
-        ],
-        "tools": [
-            "Alchemist's Supplies"
-        ],
-        "languages": [
-            "Common",
-            "Elvish",
-            "Dwarvish"
-        ]
-    },
-    "media": [
-    {
-        "title": "Gaius Playing Lute in the Morgue",
-        "path": "data/1.png",
-        "description": "Full image of Gaius"
+    "ward_spirits": {
+        "Sea Ward(The Highborn & Haughty)": {
+            "flavor": "The spirits here are cold, perfumed, and obsessed with 'proper' death.",
+            "spells": {
+                "Sleep": {
+                    "ghost": "Lady Elara",
+                    "manifest": "A socialite who died of a laudanum overdose. Targets feel an overwhelming, polite urge to faint."
+                },
+                "Healing Word": {
+                    "ghost": "Dr.Arcanus",
+                    "manifest": "A high-society physician. Spectral silver tools 'tighten' the spirit of the patient."
+                },
+                "Heroism": {
+                    "ghost": "Sir Julian",
+                    "manifest": "A duelist who never backed down. He stands behind the ally, correcting their 'commoner's posture.'"
+                },
+                "Feather Fall": {
+                    "ghost": "The Debutante",
+                    "manifest": "A girl who 'fell' from a balcony. Billowing, ghostly silk ribbons slow the party's descent."
+                },
+                "Hex": {
+                    "ghost": "The Disgraced Heir",
+                    "manifest": "A man written out of a will. He clings to the enemy, whispering critiques of their 'poor breeding'."
+                },
+                "Tasha's Hideous Laughter": {
+                    "ghost": "Boffo the Bitter",
+                    "manifest": "A court wit executed for a joke. The target suffers his final, biting, involuntary irony."
+                }
+            }
+        },
+        "North Ward(The Fancy & Frivolous)": {
+            "flavor": "New money, fashion, and scandals. These spirits are restless and loud.",
+            "spells": {
+                "Sleep": {
+                    "ghost": "The Opium Dealer",
+                    "manifest": "A purveyor of 'Golden Dreams.' A sweet, thick smoke fills the air, dulling the senses."
+                },
+                "Healing Word": {
+                    "ghost": "Madame Valeska",
+                    "manifest": "A high-society physician. Spectral silver tools 'tighten' the spirit of the patient."
+                },
+                "Heroism": {
+                    "ghost": "The Brazen Knight",
+                    "manifest": "A flashy tourney fighter. He provides the 'glory' of a cheering crowd to bolster the ally."
+                },
+                "Feather Fall": {
+                    "ghost": "The Steeplejack",
+                    "manifest": "A roofer for mansions. He helps the party find 'invisible handholds' in the air as they fall."
+                },
+                "Hex": {
+                    "ghost": "The Blackmailer",
+                    "manifest": "A maid who knew too much. She hovers over the enemy, making them fumble as they 'look for eavesdroppers.'"
+                },
+                "Tasha's Hideous Laughter": {
+                    "ghost": "The Satirist",
+                    "manifest": "A poet pushed from a roof. The target is hit with his jagged, frantic 'last laugh.'"
+                }
+            }
+        },
+        "Castle Ward(The Lawful & Lethargic)": {
+            "flavor": "Bureaucrats, guards, and clerks. These spirits are tired and want to finish the paperwork.",
+            "spells": {
+                "Sleep": {
+                    "ghost": "Master Pips",
+                    "manifest": "A tax clerk who died of boredom. Targets are hit with a wave of crushing administrative lethargy."
+                },
+                "Healing Word": {
+                    "ghost": "The Guild Magister",
+                    "manifest": "An official mender. He 'notarizes' the ally\u2019s soul, certifying them as fit for duty."
+                },
+                "Heroism": {
+                    "ghost": "Captain Grier",
+                    "manifest": "A Watchman who died holding a gate. He braces the ally's spine like a sturdy iron portcullis."
+                },
+                "Feather Fall": {
+                    "ghost": "The Messenger",
+                    "manifest": "A runner who died on the stairs. He 'carries' the party down as if they were a priority delivery."
+                },
+                "Hex": {
+                    "ghost": "The Auditor",
+                    "manifest": "A corrupt official. He 'taxes' the enemy\u2019s movements, making every action feel heavy and costly."
+                },
+                "Tasha's Hideous Laughter": {
+                    "ghost": "The Barrister",
+                    "manifest": "A lawyer laughed out of court. The target is hit with his hysterical, stuttering defense."
+                }
+            }
+        },
+        "Trades Ward(The Hardworking & Honest)": {
+            "flavor": "Guild members and craftsmen. The Archive here smells of coal smoke and sawdust",
+            "spells": {
+                "Sleep": {
+                    "ghost": "The Night-Weaver",
+                    "manifest": "A woman who died at her loom. The air fills with the hypnotic clack-clack of a spectral shuttle."
+                },
+                "Healing Word": {
+                    "ghost": "The Apothecary",
+                    "manifest": "A guild herbalist. The ally smells of pungent, ghostly salves that knit skin together."
+                },
+                "Heroism": {
+                    "ghost": "Silas the Smith",
+                    "manifest": "A master of the forge. He 'tempers' the ally\u2019s spirit, making them as hard as cold-rolled steel."
+                },
+                "Feather Fall": {
+                    "ghost": "The Crane-Op",
+                    "manifest": "A man who died when a pulley snapped. He manages the party\u2019s 'tension' as they descend."
+                },
+                "Hex": {
+                    "ghost": "The Saboteur",
+                    "manifest": "A rival artisan. He 'tampers' with the enemy\u2019s gear, making their sword-grip slippery and awkward."
+                },
+                "Tasha's Hideous Laughter": {
+                    "ghost": "The Apprentice",
+                    "manifest": "A prankster who died in a shop explosion. The target is hit with his sudden, booming guffaw."
+                }
+            }
+        },
+        "Dock Ward(The Rough & Salty)": {
+            "flavor": "Sailors, smugglers, and the drowned. These spirits are wet, raspy, and fierce.",
+            "spells": {
+                "Sleep": {
+                    "ghost": "The Drowned Choir",
+                    "manifest": "Sailors lost at sea. The targets feel the 'Nitrogen Narcosis' of the deep; they simply sink into sleep."
+                },
+                "Healing Word": {
+                    "ghost": "Old Patch",
+                    "manifest": "A ship's surgeon. He gives the ally rough, spectral 'stitches' that smell of brine."
+                },
+                "Heroism": {
+                    "ghost": "The Rigger",
+                    "manifest": "A man who held a mast line until his heart stopped. He braces the ally with phantom rope."
+                },
+                "Feather Fall": {
+                    "ghost": "The Cabin Boy",
+                    "manifest": "Fell from the crow's nest. He catches the party with a flurry of translucent, white wings."
+                },
+                "Hex": {
+                    "ghost": "The Press-Ganger",
+                    "manifest": "A man who 'recruited' the unwilling. He clings to the enemy, dragging them down like an anchor."
+                },
+                "Tasha's Hideous Laughter": {
+                    "ghost": "One-Eyed Jack",
+                    "manifest": "A comedian who choked on a fishbone. The target mimics his final, wheezing sea-shanty laugh."
+                }
+            }
+        },
+        "South Ward(The Traveling & Tired)": {
+            "flavor": "Caravaneers and stables. The spirits here are 'way-weary' and miss the road.",
+            "spells": {
+                "Sleep": {
+                    "ghost": "The Pilgrim",
+                    "manifest": "A man who died steps from the gate. The targets feel his 'end of the road' exhaustion."
+                },
+                "Healing Word": {
+                    "ghost": "The Stable-Hand",
+                    "manifest": "A rough mender of beasts. He treats the ally with a blunt, honest 'vet's' care."
+                },
+                "Heroism": {
+                    "ghost": "The Caravan Guard",
+                    "manifest": "Died defending a shipment. He provides the 'watchful eye' and steady hand of a protector."
+                },
+                "Feather Fall": {
+                    "ghost": "The Acrobat",
+                    "manifest": "From a traveling circus. He turns the party's fall into a slow, elegant 'Big Top' performance."
+                },
+                "Hex": {
+                    "ghost": "The Cheat",
+                    "manifest": "A gambler who used loaded dice. He 'rigs' the enemy\u2019s movements, making them stumble."
+                },
+                "Tasha's Hideous Laughter": {
+                    "ghost": "The Storyteller",
+                    "manifest": "A man who died mid-punchline. The target is forced to experience the absurd, jagged finale."
+                }
+            }
+        },
+        "Field Ward(The Slum-Born & Savage)": {
+            "flavor": "Refugees and the destitute. These spirits are raw, hungry, and protective of Gaius.",
+            "spells": {
+                "Sleep": {
+                    "ghost": "The Starving Urchin",
+                    "manifest": "A boy who slept to forget hunger. His spirit shares his 'quiet, hollow' peace with the targets."
+                },
+                "Healing Word": {
+                    "ghost": "The Hedge-Doctor",
+                    "manifest": "A man with no license but much heart. He uses ghostly 'scraps' to mend the ally."
+                },
+                "Heroism": {
+                    "ghost": "Mad Maggie",
+                    "manifest": "A mother who died defending an alley. She gives the ally her 'Gutter Grit.'"
+                },
+                "Feather Fall": {
+                    "ghost": "The Chimney Sweeps",
+                    "manifest": "A collective of children who fell. Tiny, soot-stained hands catch and lower the party."
+                },
+                "Hex": {
+                    "ghost": "The Mugger",
+                    "manifest": "A man who died in a dark corner. He becomes a heavy, suffocating shadow on the enemy."
+                },
+                "Tasha's Hideous Laughter": {
+                    "ghost": "The Madman",
+                    "manifest": "A beggar who died laughing at the wealthy. The target is hit with his jagged, hysterical truth."
+                }
+            }
+        },
+        "City of the Dead(The Ancient & Solemn)": {
+            "flavor": "The ancient dead of Waterdeep. These spirits are heavy with history and 'Deep' power.",
+            "spells": {
+                "Sleep": {
+                    "ghost": "The Eternal Watch",
+                    "manifest": "Centuries-old soldiers. They play a slow, funereal drumbeat that demands 'Rest.'"
+                },
+                "Healing Word": {
+                    "ghost": "The High Priest",
+                    "manifest": "A long-dead healer of Kelemvor. He mends the ally with the 'Sanctity of the Grave.'"
+                },
+                "Heroism": {
+                    "ghost": "The Fallen Hero",
+                    "manifest": "An ancient champion. He grants the ally the 'Legacy' of a thousand years of Waterdeep."
+                },
+                "Feather Fall": {
+                    "ghost": "The Gargoyle-Carver",
+                    "manifest": "Fell from a mausoleum. He helps the party 'float' as if they were made of light stone."
+                },
+                "Hex": {
+                    "ghost": "The Grave Robber",
+                    "manifest": "A cursed soul. He hovers over the enemy, making them feel the 'weight of the tomb.'"
+                },
+                "Tasha's Hideous Laughter": {
+                    "ghost": "The Skeletal Fool",
+                    "manifest": "A jester from the first days of the city. The target is hit with a dry, rattling, ancient laugh."
+                }
+            }
+        }
     }
-    ]
 }

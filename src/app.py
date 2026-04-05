@@ -3,7 +3,7 @@
 import streamlit as st
 from data_manager import save_character, load_character
 from logic import (get_modifier, calculate_spell_stats, 
-                  calculate_all_skills, calculate_saves, short_rest, long_rest, calculate_total_weight)
+                  calculate_all_skills, calculate_saves, short_rest, long_rest, calculate_total_weight, update_hp_callback)
 from constants import SPELL_LIBRARY, ACTION_DATA, CONDITION_DATA
 import random
 import os
@@ -50,10 +50,15 @@ with st.sidebar:
     col_hp, col_ac = st.columns(2)
     
     # HP Management
-    new_hp = col_hp.number_input("HP", value=g['vitals']['hp_current'], step=1)
-    if new_hp != g['vitals']['hp_current']:
-        g['vitals']['hp_current'] = new_hp
-        save_character(g)
+    st.number_input(
+        "Current HP",
+        min_value=0,
+        max_value=g['vitals']['hp_max'],
+        value=g['vitals']['hp_current'],
+        step=1,
+        key="hp_input",          # This name MUST match the one in logic.py
+        on_change=update_hp_callback  # This triggers the save BEFORE the rerun
+    )
         
     col_ac.metric("AC", g['vitals']['ac'])
     
@@ -142,9 +147,86 @@ with st.sidebar:
 # --- MAIN DASHBOARD ---
 st.title(f"🎭 {g['meta']['name']}")
 
-tab_actions, tab_cond, tab_skills, tab_spells, tab_features, tab_inventory, tab_bio, tab_media= st.tabs(["⚔️ Actions", "⚠️ Conditions", "📊 Skills & Saves", "📖 Spells", "📜 Features", "🎒 Inventory", "👤 Bio", "🖼️ Media"])
+# --- WARD SELECTOR ---
+st.divider()
+st.subheader("📍 Current Location")
+wards = list(g.get('ward_spirits', {}).keys())
+if not wards: wards = ["Sea Ward"] # Fallback
 
-with tab_actions:
+selected_ward = st.selectbox(
+    "Waterdeep Ward:", 
+    options=wards, 
+    index=wards.index(g['meta'].get('current_ward', wards[0]))
+)
+
+if selected_ward != g['meta']['current_ward']:
+    g['meta']['current_ward'] = selected_ward
+    save_character(g)
+    st.rerun()
+    
+
+# --- Main Navigation Folders ---
+tab_char, tab_archive, tab_mechanics = st.tabs([
+    "👤 Character Profile", "🧪 The Archive", "⚖️ Game Mechanics"
+])
+
+# --- 👤 FOLDER 1: CHARACTER PROFILE ---
+# This holds your identity, your history, and your physical gear.
+with tab_char:
+    st_c1, st_c2, st_c3, st_c4 = st.tabs([
+        "📖 Biography", "📜 Features", "🎒 Inventory", "🖼️ Media"
+    ])
+    
+    with st_c1:
+        # Full long-form story + Journal/Notes
+        st.subheader("Personal History")
+        st.markdown(f"> {g['bio']['backstory']}")
+        
+    with st_c2:
+        # Loop through features (Fey Ancestry, Among the Dead, etc.)
+        st.subheader("Racial & Class Traits")
+        
+    with st_c3:
+        # Inventory table + Weight tracking
+        st.subheader("Equipment & Medical Supplies")
+        
+    with st_c4:
+        # Portrait + Other media images
+        st.subheader("Visual Records")
+
+# --- 🧪 FOLDER 2: THE ARCHIVE ---
+# This is Gaius's supernatural engine—always keep this in the middle for easy access.
+with tab_archive:
+    st_a1, st_a2 = st.tabs(["✨ Spellbook", "👻 Ward Resonance"])
+    
+    with st_a1:
+        # Your list of known Bard and Warlock spells
+        pass
+        
+    with st_a2:
+        # The Ward-specific Spirit/Ghost logic
+        pass
+
+# --- ⚖️ FOLDER 3: GAME MECHANICS ---
+# The "Reference Manual" for when things get chaotic.
+with tab_mechanics:
+    st_m1, st_m2, st_m3 = st.tabs([
+        "⚔️ Actions", "🤒 Conditions", "📊 Skills & Saves"
+    ])
+    
+    with st_m1:
+        # QuickRef for Attack, Dash, Disengage, etc.
+        pass
+        
+    with st_m2:
+        # Definitions for Blinded, Charmed, Frightened, etc.
+        pass
+        
+    with st_m3:
+        # Skill bonuses (Persuasion +5, etc.) and Saving Throws
+        pass
+
+with st_m1:
     st.header("⚔️ Combat Quick Reference")
     st.caption("Standard rules for actions, movement, and timing.")
 
@@ -175,7 +257,7 @@ with tab_actions:
             with st.expander(f"**{act['name']}**"):
                 st.write(act['desc'])
 
-with tab_cond:
+with st_m2:
     st.header("🤒 Condition Reference")
     # Using a 2-column layout to keep it compact
     c1, c2 = st.columns(2)
@@ -191,7 +273,7 @@ with tab_cond:
             with st.expander(f"**{name}**"):
                 st.write(desc)
 
-with tab_skills:
+with st_m3:
     # Display Saving Throws [cite: 302]
     st.subheader("Saving Throws")
     save_cols = st.columns(3)
@@ -220,8 +302,7 @@ with tab_skills:
         for lang in g['proficiencies'].get('languages', []):
             st.write(f"- {lang}")
 
-
-with tab_spells:
+with st_a1:
 
     col_left, col_right = st.columns(2)
 
@@ -285,7 +366,35 @@ with tab_spells:
         else:
             st.warning(f"Gaius already knows {picked}.")
 
-with tab_features:
+with st_a2:
+    st.header(f"💀 Resonance: {g['meta']['current_ward']}")
+    ward_data = g['ward_spirits'].get(g['meta']['current_ward'], {})
+    
+    if ward_data:
+        st.info(f"**Archive Frequency:** {ward_data['flavor']}")
+        
+        # We look at spells Gaius actually knows
+        all_known = g.get('known_spells', []) + g.get('known_cantrips', [])
+        
+        for spell in all_known:
+            spell_name = spell['name']
+            # Check if this Ward has a specific ghost for this spell
+            spirit = ward_data['spells'].get(spell_name)
+            
+            with st.container(border=True):
+                col_s1, col_s2 = st.columns([1, 2])
+                
+                if spirit:
+                    col_s1.markdown(f"**{spell_name}**")
+                    col_s1.caption(f"👻 {spirit['ghost']}")
+                    col_s2.write(f"*{spirit['manifest']}*")
+                else:
+                    col_s1.markdown(f"**{spell_name}**")
+                    col_s2.caption("The Archive is silent for this spell in this Ward...")
+    else:
+        st.warning("No spirit data found for this Ward yet.")
+
+with st_c2:
     st.header("📜 Class & Racial Features")
 
     # 💀 Subclass Header
@@ -305,7 +414,7 @@ with tab_features:
             with st.expander(feat['name']):
                 st.write(feat['desc'])
 
-with tab_inventory:
+with st_c3:
     st.header("Equipment & Loot")
     
     # ⚖️ Weight Header
@@ -362,7 +471,7 @@ with tab_inventory:
             save_character(g)
             st.rerun()
 
-with tab_bio:
+with st_c1:
     st.header(f"📖 The Records of Gaius")
     
     # Display the full backstory in a styled block
@@ -402,7 +511,7 @@ with tab_bio:
         save_character(g)
         st.success("The journal has been updated.")
 
-with tab_media:
+with st_c4:
     st.header("🖼️ Gaius's Visual Archive")
     st.caption("Sketches, maps, and anatomical studies gathered during his travels.")
 
