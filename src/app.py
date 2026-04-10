@@ -173,26 +173,29 @@ tab_char, tab_archive, tab_mechanics = st.tabs([
 # --- 👤 FOLDER 1: CHARACTER PROFILE ---
 # This holds your identity, your history, and your physical gear.
 with tab_char:
-    st_c1, st_c2, st_c3, st_c4 = st.tabs([
-        "📖 Biography", "📜 Features", "🎒 Inventory", "🖼️ Media"
+    st_c1, st_c2, st_c3, st_c4, st_c5 = st.tabs([
+        "📖 Biography", "🎭 Persona","📜 Features", "🎒 Inventory", "🖼️ Media"
     ])
     
     with st_c1:
         # Full long-form story + Journal/Notes
-        st.subheader("Personal History")
-        st.markdown(f"> {g['bio']['backstory']}")
-        
+        st.subheader(f"📖 The Records of Gaius")
+
+
     with st_c2:
-        # Loop through features (Fey Ancestry, Among the Dead, etc.)
-        st.subheader("Racial & Class Traits")
-        
+        st.subheader("🎭 The Gaius Protocol")
+
     with st_c3:
-        # Inventory table + Weight tracking
-        st.subheader("Equipment & Medical Supplies")
-        
+        # Loop through features (Fey Ancestry, Among the Dead, etc.)
+        st.subheader("📜 Class & Racial Features")
+    
     with st_c4:
+        # Inventory table + Weight tracking
+        st.subheader("🎒 Equipment & Loot")
+        
+    with st_c5:
         # Portrait + Other media images
-        st.subheader("Visual Records")
+        st.subheader("🖼️ Gaius's Visual Archive")
 
 # --- 🧪 FOLDER 2: THE ARCHIVE ---
 # This is Gaius's supernatural engine—always keep this in the middle for easy access.
@@ -394,8 +397,84 @@ with st_a2:
     else:
         st.warning("No spirit data found for this Ward yet.")
 
+with st_c1:
+    #backstory
+    
+    # Display the full backstory in a styled block
+    st.subheader("Background & History")
+    st.markdown(f"""
+    > {g['bio']['backstory']}
+    """)
+    st.markdown(f"""    
+    > {g['bio']['other']}
+    """)
+
+    st.divider()
+    st.subheader("Connections & Allies")
+    st.markdown(f"""
+    > {g['bio']['allies']}
+    """)
+    st.markdown(f"""
+    > {g['bio']['enemies']}
+    """)
+    st.markdown(f"""    
+    > {g['bio']['organizations']}
+    """)
+
+    st.divider()
+
+    # Editable Notes Section for ongoing adventure details
+    st.subheader("📓 Journal")
+    current_notes = st.text_area(
+        "Observation Log:", 
+        value=g['bio'].get('notes', ""), 
+        height=300,
+        placeholder="Record new anatomical findings or strange occurrences here..."
+    )
+    
+    if st.button("💾 Commit to Records"):
+        g['bio']['notes'] = current_notes
+        save_character(g)
+        st.success("The journal has been updated.")
+
 with st_c2:
-    st.header("📜 Class & Racial Features")
+        # Persona Traits + Behaviors
+        p1, p2 = st.columns(2)
+        with p1:
+            st.subheader("📋 Clinical Traits")
+            for trait in g['persona']['traits']:
+                st.write(f"🩺 {trait}")
+        
+        with p2:
+            st.subheader("👁️ Weird Behaviors")
+            for name, desc in g['persona'].get('behaviors', {}).items():
+                with st.expander(f"**{name}**"):
+                    st.write(desc)
+
+        st.divider()
+        st.subheader("🗣️ Bedside Manner (Quotes)")
+        q1, q2 = st.columns(2)
+        for i, (target, quote) in enumerate(g['persona'].get('quotes', {}).items()):
+            col = q1 if i % 2 == 0 else q2
+            with col:
+                st.chat_message("assistant", avatar="🩺").write(f"**{target}:**\n\n*{quote}*")
+
+        st.divider()
+        st.subheader("📓 The Ledger of the Unclaimed")
+        with st.container(border=True):
+            l1, l2, l3 = st.columns(3)
+            c_num = l1.text_input("Case #", value="704")
+            c_subj = l2.text_input("Subject", placeholder="Human Male")
+            c_cause = l3.text_input("Cause", placeholder="Blunt force")
+            
+            log_text = f"\n\n**Case {c_num}.** {c_subj}. **Cause:** {c_cause}. *Note: The Guild are idiots.*"
+            if st.button("🖊️ Append to Journal"):
+                g['bio']['backstory'] += log_text
+                save_character(g)
+                st.rerun()
+
+with st_c3:
+    # Class Features Header
 
     # 💀 Subclass Header
     warlock_sub = g['subclasses'].get('Warlock')
@@ -414,8 +493,8 @@ with st_c2:
             with st.expander(feat['name']):
                 st.write(feat['desc'])
 
-with st_c3:
-    st.header("Equipment & Loot")
+with st_c4:
+    # Inventory Header
     
     # ⚖️ Weight Header
     # In your Inventory Tab
@@ -471,48 +550,8 @@ with st_c3:
             save_character(g)
             st.rerun()
 
-with st_c1:
-    st.header(f"📖 The Records of Gaius")
-    
-    # Display the full backstory in a styled block
-    st.subheader("Background & History")
-    st.markdown(f"""
-    > {g['bio']['backstory']}
-    """)
-    st.markdown(f"""    
-    > {g['bio']['other']}
-    """)
-
-    st.divider()
-    st.subheader("Connections & Allies")
-    st.markdown(f"""
-    > {g['bio']['allies']}
-    """)
-    st.markdown(f"""
-    > {g['bio']['enemies']}
-    """)
-    st.markdown(f"""    
-    > {g['bio']['organizations']}
-    """)
-
-    st.divider()
-
-    # Editable Notes Section for ongoing adventure details
-    st.subheader("📓 Journal")
-    current_notes = st.text_area(
-        "Observation Log:", 
-        value=g['bio'].get('notes', ""), 
-        height=300,
-        placeholder="Record new anatomical findings or strange occurrences here..."
-    )
-    
-    if st.button("💾 Commit to Records"):
-        g['bio']['notes'] = current_notes
-        save_character(g)
-        st.success("The journal has been updated.")
-
-with st_c4:
-    st.header("🖼️ Gaius's Visual Archive")
+with st_c5:
+    # Portrait + Other media images
     st.caption("Sketches, maps, and anatomical studies gathered during his travels.")
 
     # Get media list from JSON (default to empty list if not found)
