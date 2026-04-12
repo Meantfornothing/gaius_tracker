@@ -31,7 +31,6 @@ init_mod = get_modifier(g['stats']['DEX']) # Result: +2
 
 with st.sidebar:
     st.title(f"{g['meta']['name']}")
-    st.caption(f"{g['meta']['species']} | Bard 1 / Warlock 1")
     
     # --- PORTRAIT LOADER ---
     portrait_path = g['meta'].get('portrait', '2.png')
@@ -47,7 +46,6 @@ with st.sidebar:
 
     # --- SECTION: VITALS ---
     st.divider()
-    col_hp, col_ac = st.columns(2)
     
     # HP Management
     st.number_input(
@@ -60,8 +58,7 @@ with st.sidebar:
         on_change=update_hp_callback  # This triggers the save BEFORE the rerun
     )
         
-    col_ac.metric("AC", g['vitals']['ac'])
-    
+    st.write(f"AC: {g['vitals']['ac']}")
     st.write(f"**Passive Perception:** {10 + 1}") # 10 + WIS mod
     st.write(f"**Initiative:** +2") # DEX mod
     st.write(f"**Speed:** {g['vitals']['speed']} ft")
@@ -167,40 +164,41 @@ if selected_ward != g['meta']['current_ward']:
 
 # --- Main Navigation Folders ---
 tab_char, tab_archive, tab_mechanics = st.tabs([
-    "👤 Character Profile", "🧪 The Archive", "⚖️ Game Mechanics"
+    "👤 Character Profile", "🧪 The Archive", "⚖️ Meta"
 ])
 
 # --- 👤 FOLDER 1: CHARACTER PROFILE ---
 # This holds your identity, your history, and your physical gear.
 with tab_char:
-    st_c1, st_c2, st_c3, st_c4, st_c5 = st.tabs([
-        "📖 Biography", "🎭 Persona","📜 Features", "🎒 Inventory", "🖼️ Media"
+    st_c1, st_c2, st_c3, st_c4, st_c5= st.tabs([
+       "📊 Skills & Saves", "🎭 Persona", "📜 Features", "🎒 Inventory", "📖 Biography",
     ])
     
     with st_c1:
         # Full long-form story + Journal/Notes
-        st.subheader(f"📖 The Records of Gaius")
-
+        pass
 
     with st_c2:
-        st.subheader("🎭 The Gaius Protocol")
+        pass
 
     with st_c3:
         # Loop through features (Fey Ancestry, Among the Dead, etc.)
-        st.subheader("📜 Class & Racial Features")
+        pass
     
     with st_c4:
         # Inventory table + Weight tracking
-        st.subheader("🎒 Equipment & Loot")
-        
+        pass
+    
     with st_c5:
-        # Portrait + Other media images
-        st.subheader("🖼️ Gaius's Visual Archive")
+    # Skill bonuses (Persuasion +5, etc.) and Saving Throws
+        pass
+
+
 
 # --- 🧪 FOLDER 2: THE ARCHIVE ---
 # This is Gaius's supernatural engine—always keep this in the middle for easy access.
 with tab_archive:
-    st_a1, st_a2 = st.tabs(["✨ Spellbook", "👻 Ward Resonance"])
+    st_a1, st_a2, st_a3 = st.tabs(["✨ Spellbook", "👻 Ward Resonance", "🎵 Resonance Catalog"])
     
     with st_a1:
         # Your list of known Bard and Warlock spells
@@ -210,11 +208,15 @@ with tab_archive:
         # The Ward-specific Spirit/Ghost logic
         pass
 
+    with st_a3:
+        # The songbook for recording melodies and incantations
+        pass
+
 # --- ⚖️ FOLDER 3: GAME MECHANICS ---
 # The "Reference Manual" for when things get chaotic.
 with tab_mechanics:
     st_m1, st_m2, st_m3 = st.tabs([
-        "⚔️ Actions", "🤒 Conditions", "📊 Skills & Saves"
+        "⚔️ Actions", "🤒 Conditions", "🖼️ Media"
     ])
     
     with st_m1:
@@ -224,9 +226,9 @@ with tab_mechanics:
     with st_m2:
         # Definitions for Blinded, Charmed, Frightened, etc.
         pass
-        
+
     with st_m3:
-        # Skill bonuses (Persuasion +5, etc.) and Saving Throws
+    # Portrait + Other media images
         pass
 
 with st_m1:
@@ -277,95 +279,140 @@ with st_m2:
                 st.write(desc)
 
 with st_m3:
-    # Display Saving Throws [cite: 302]
-    st.subheader("Saving Throws")
-    save_cols = st.columns(3)
-    for i, (stat, bonus) in enumerate(saves.items()):
-        is_p = "●" if stat in g['proficiencies']['saves'] else " "
-        save_cols[i % 3].write(f"{is_p} **{stat}:** +{bonus}")
-    
+    st.subheader("🖼️ Gaius's Visual Archive")
+    st.caption("Sketches, maps, and anatomical studies gathered during his travels.")
+
+    # Get media list from JSON (default to empty list if not found)
+    media_items = g.get('media', [])
+
+    if not media_items:
+        st.info("No media found. Add image paths to your JSON to see them here!")
+    else:
+        for item in media_items:
+            with st.container(border=True):
+                st.subheader(item['title'])
+                
+                if os.path.exists(item['path']):
+                    st.image(item['path'], use_container_width=True)
+                    if item.get('description'):
+                        st.caption(item['description'])
+                else:
+                    st.error(f"File not found: {item['path']}")
+                    st.info("Check that the file name matches exactly what's in your 'data' folder.")
+
+    # --- QUICK ADD FEATURE ---
     st.divider()
-    
-    # Display All Skills 
-    st.subheader("Skills")
-    skill_cols = st.columns(3)
-    for i, (name, data) in enumerate(all_skills.items()):
-        skill_cols[i % 3].write(f"{data['prof']} **{name}:** +{data['bonus']}")
-    
-    st.divider()
-    col_p1, col_p2 = st.columns(2)
-    
-    with col_p1:
-        st.subheader("🛠️ Tools")
-        for tool in g['proficiencies'].get('tools', []):
-            st.write(f"- {tool}")
+    with st.expander("➕ Add New Media Entry"):
+        with st.form("add_media"):
+            new_title = st.text_input("Image Title")
+            new_path = st.text_input("File Path (e.g., data/map.png)")
+            new_desc = st.text_area("Description")
             
-    with col_p2:
-        st.subheader("🗣️ Languages")
-        for lang in g['proficiencies'].get('languages', []):
-            st.write(f"- {lang}")
+            if st.form_submit_button("Add to Gallery"):
+                if new_title and new_path:
+                    # Initialize media list if it doesn't exist
+                    if 'media' not in g:
+                        g['media'] = []
+                    
+                    g['media'].append({
+                        "title": new_title,
+                        "path": new_path,
+                        "description": new_desc
+                    })
+                    save_character(g)
+                    st.success(f"Added {new_title} to the archive!")
+                    st.rerun()
 
 with st_a1:
+    # 1. Fetch available Riff names from your library
+    riff_options = [r['name'] for r in g.get('riff_library', [])]
 
     col_left, col_right = st.columns(2)
 
+    # --- LEFT COLUMN: CANTRIPS ---
     with col_left:
         st.subheader("✨ Cantrips")
-        # Direct access to the cantrips list
         for i, spell in enumerate(g.get("known_cantrips", [])):
             with st.expander(f"{spell['name']}"):
+                # MULTISELECT for Riffs
+                current_riffs = spell.get('assigned_riffs', [])
+                
+                selected = st.multiselect(
+                    "Resonances:",
+                    options=riff_options,
+                    default=[r for r in current_riffs if r in riff_options],
+                    key=f"multi_can_{i}"
+                )
+
+                # Save if the list changes
+                if selected != current_riffs:
+                    spell['assigned_riffs'] = selected
+                    save_character(g)
+                    st.rerun()
+
+                st.divider()
                 st.caption(f"{spell['school']} | {spell['range']}")
                 st.write(spell['desc'])
+                
                 if st.button("Forget", key=f"del_can_{i}"):
                     g["known_cantrips"].pop(i)
                     save_character(g)
                     st.rerun()
 
+    # --- RIGHT COLUMN: 1st LEVEL SPELLS ---
     with col_right:
         st.subheader("🔥 1st Level Spells")
-        # Direct access to the leveled spells list
         for i, spell in enumerate(g.get("known_spells", [])):
             with st.expander(f"{spell['name']}"):
+                # MULTISELECT for Riffs
+                current_riffs = spell.get('assigned_riffs', [])
+                
+                selected = st.multiselect(
+                    "Resonances:",
+                    options=riff_options,
+                    default=[r for r in current_riffs if r in riff_options],
+                    key=f"multi_lvl_{i}"
+                )
+
+                if selected != current_riffs:
+                    spell['assigned_riffs'] = selected
+                    save_character(g)
+                    st.rerun()
+
+                st.divider()
                 st.caption(f"{spell['school']} | {spell['range']}")
                 st.write(spell['desc'])
+                
                 if st.button("Forget", key=f"del_lvl_{i}"):
                     g["known_spells"].pop(i)
                     save_character(g)
                     st.rerun()
 
+    # --- BOTTOM SECTION: LEARN NEW MAGIC ---
     st.divider()
     st.subheader("➕ Learn New Magic")
     
-    # 1. First, create the menus to define c_choice and l_choice
     col_sel1, col_sel2 = st.columns(2)
     with col_sel1:
-        # These choices must match the keys in your SPELL_LIBRARY in constants.py
         c_choice = st.selectbox("Select Class", ["Bard", "Warlock"])
     with col_sel2:
         l_choice = st.selectbox("Select Level", ["Cantrips", "Level 1"])
 
-    # 2. Define 'picked' by getting the names from your library
     available_options = [s['name'] for s in SPELL_LIBRARY[c_choice][l_choice]]
     picked = st.selectbox("Choose a Spell", available_options)
 
-    # 3. NOW place your snippet here
     if st.button("Add to Character"):
-        # This looks up the full data (desc, range, etc.) for the name 'picked'
         spell_data = next(s for s in SPELL_LIBRARY[c_choice][l_choice] if s['name'] == picked)
-        
-        # Decide which list in the JSON to update
         target_list = "known_cantrips" if l_choice == "Cantrips" else "known_spells"
         
-        # Initialize the list if it doesn't exist in your JSON yet
         if target_list not in g:
             g[target_list] = []
         
-        # Check if already known to avoid duplicates
         if picked not in [s['name'] for s in g.get(target_list, [])]:
             g[target_list].append(spell_data)
-            save_character(g) # Updates your gaius_data.json file
+            save_character(g)
             st.success(f"✨ Gaius learned {picked}!")
-            st.rerun() # Refresh to show the new spell in the columns below
+            st.rerun()
         else:
             st.warning(f"Gaius already knows {picked}.")
 
@@ -397,48 +444,70 @@ with st_a2:
     else:
         st.warning("No spirit data found for this Ward yet.")
 
+with st_a3:
+    st.header("🎵 Resonance Catalog")
+    st.caption("The master library of frequencies used to tune the Mentor's Lute.")
+
+    # 📋 1. Display and Manage Library
+    if not g.get('riff_library'):
+        g['riff_library'] = [] # Initialize if missing
+
+    for i, riff in enumerate(g['riff_library']):
+        with st.container(border=True):
+            col_r1, col_r2 = st.columns([4, 1])
+            col_r1.markdown(f"**{riff['name']}**")
+            col_r1.write(f"*{riff['desc']}*")
+            if col_r2.button("🗑️", key=f"del_riff_{i}"):
+                g['riff_library'].pop(i)
+                save_character(g)
+                st.rerun()
+
+    st.divider()
+
+    # ➕ 2. Add New Riff
+    with st.expander("📝 Record New Frequency"):
+        with st.form("new_riff_form"):
+            r_name = st.text_input("Riff/Song Name (e.g., 'The Scrape of the Unclaimed')")
+            r_desc = st.text_area("Description (e.g., 'A high, screeching feedback loop.')")
+            if st.form_submit_button("Etch into Catalog"):
+                if r_name:
+                    g['riff_library'].append({"name": r_name, "desc": r_desc})
+                    save_character(g)
+                    st.success(f"Added {r_name}")
+                    st.rerun()
+
 with st_c1:
-    #backstory
+    # Display Saving Throws [cite: 302]
+    st.subheader("Saving Throws")
+    save_cols = st.columns(3)
+    for i, (stat, bonus) in enumerate(saves.items()):
+        is_p = "●" if stat in g['proficiencies']['saves'] else " "
+        save_cols[i % 3].write(f"{is_p} **{stat}:** +{bonus}")
     
-    # Display the full backstory in a styled block
-    st.subheader("Background & History")
-    st.markdown(f"""
-    > {g['bio']['backstory']}
-    """)
-    st.markdown(f"""    
-    > {g['bio']['other']}
-    """)
-
     st.divider()
-    st.subheader("Connections & Allies")
-    st.markdown(f"""
-    > {g['bio']['allies']}
-    """)
-    st.markdown(f"""
-    > {g['bio']['enemies']}
-    """)
-    st.markdown(f"""    
-    > {g['bio']['organizations']}
-    """)
-
-    st.divider()
-
-    # Editable Notes Section for ongoing adventure details
-    st.subheader("📓 Journal")
-    current_notes = st.text_area(
-        "Observation Log:", 
-        value=g['bio'].get('notes', ""), 
-        height=300,
-        placeholder="Record new anatomical findings or strange occurrences here..."
-    )
     
-    if st.button("💾 Commit to Records"):
-        g['bio']['notes'] = current_notes
-        save_character(g)
-        st.success("The journal has been updated.")
+    # Display All Skills 
+    st.subheader("Skills")
+    skill_cols = st.columns(3)
+    for i, (name, data) in enumerate(all_skills.items()):
+        skill_cols[i % 3].write(f"{data['prof']} **{name}:** +{data['bonus']}")
+    
+    st.divider()
+    col_p1, col_p2 = st.columns(2)
+    
+    with col_p1:
+        st.subheader("🛠️ Tools")
+        for tool in g['proficiencies'].get('tools', []):
+            st.write(f"- {tool}")
+            
+    with col_p2:
+        st.subheader("🗣️ Languages")
+        for lang in g['proficiencies'].get('languages', []):
+            st.write(f"- {lang}")
 
 with st_c2:
         # Persona Traits + Behaviors
+        st.subheader("🎭 The Gaius Protocol")
         p1, p2 = st.columns(2)
         with p1:
             st.subheader("📋 Clinical Traits")
@@ -475,7 +544,7 @@ with st_c2:
 
 with st_c3:
     # Class Features Header
-
+    st.subheader("📜 Class & Racial Features")
     # 💀 Subclass Header
     warlock_sub = g['subclasses'].get('Warlock')
     if warlock_sub:
@@ -495,7 +564,7 @@ with st_c3:
 
 with st_c4:
     # Inventory Header
-    
+    st.subheader("🎒 Equipment & Loot")
     # ⚖️ Weight Header
     # In your Inventory Tab
     current_weight = calculate_total_weight(g['inventory'])
@@ -551,46 +620,42 @@ with st_c4:
             st.rerun()
 
 with st_c5:
-    # Portrait + Other media images
-    st.caption("Sketches, maps, and anatomical studies gathered during his travels.")
+    #backstory
+    st.subheader(f"📖 The Records of Gaius")
+    # Display the full backstory in a styled block
+    st.subheader("Background & History")
+    st.markdown(f"""
+    > {g['bio']['backstory']}
+    """)
+    st.markdown(f"""    
+    > {g['bio']['other']}
+    """)
 
-    # Get media list from JSON (default to empty list if not found)
-    media_items = g.get('media', [])
-
-    if not media_items:
-        st.info("No media found. Add image paths to your JSON to see them here!")
-    else:
-        for item in media_items:
-            with st.container(border=True):
-                st.subheader(item['title'])
-                
-                if os.path.exists(item['path']):
-                    st.image(item['path'], use_container_width=True)
-                    if item.get('description'):
-                        st.caption(item['description'])
-                else:
-                    st.error(f"File not found: {item['path']}")
-                    st.info("Check that the file name matches exactly what's in your 'data' folder.")
-
-    # --- QUICK ADD FEATURE ---
     st.divider()
-    with st.expander("➕ Add New Media Entry"):
-        with st.form("add_media"):
-            new_title = st.text_input("Image Title")
-            new_path = st.text_input("File Path (e.g., data/map.png)")
-            new_desc = st.text_area("Description")
-            
-            if st.form_submit_button("Add to Gallery"):
-                if new_title and new_path:
-                    # Initialize media list if it doesn't exist
-                    if 'media' not in g:
-                        g['media'] = []
-                    
-                    g['media'].append({
-                        "title": new_title,
-                        "path": new_path,
-                        "description": new_desc
-                    })
-                    save_character(g)
-                    st.success(f"Added {new_title} to the archive!")
-                    st.rerun()
+    st.subheader("Connections & Allies")
+    st.markdown(f"""
+    > {g['bio']['allies']}
+    """)
+    st.markdown(f"""
+    > {g['bio']['enemies']}
+    """)
+    st.markdown(f"""    
+    > {g['bio']['organizations']}
+    """)
+
+    st.divider()
+
+    # Editable Notes Section for ongoing adventure details
+    st.subheader("📓 Journal")
+    current_notes = st.text_area(
+        "Observation Log:", 
+        value=g['bio'].get('notes', ""), 
+        height=300,
+        placeholder="Record new anatomical findings or strange occurrences here..."
+    )
+    
+    if st.button("💾 Commit to Records"):
+        g['bio']['notes'] = current_notes
+        save_character(g)
+        st.success("The journal has been updated.")
+

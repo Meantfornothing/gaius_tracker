@@ -4,11 +4,11 @@
         "species": "Half-Elf",
         "background": "Guild Artisan / Guild Merc",
         "portrait": "data/2.png",
-        "current_ward": "City of the Dead(The Ancient & Solemn)"
+        "current_ward": "North Ward(The Fancy & Frivolous)"
     },
     "bio": {
         "appearance": "Half-Elf with a lean build, often smelling like formaldehyde. He has a calm and collected demeanor, with a hint of morbidity in his eyes. He wears practical clothing suitable for his work, but can dress up nicely.",
-        "backstory": "I am Gaius, once a man of medicine and science, now a link between the living and the dead. I find my work with keeping the sex workers healthy stimulating; they have a 'calming' presence and appreciate the care and tenderness that they rarely get otherwise. My other interest is with the research of body and soul, how they function and intertwine. Therefore, I spend many a night in the Field of Triumph morgue with the dead, learning and experimenting. The dead bodies are given to me for my purpose, and in return I help with keeping the gladiators of the arena healthy, helping them with exercise, diet, mending wounds, operating, and giving them medicine.\n\nI was born in Waterdeep to a fairly poor family where education was not on the menu, and neither was food. I had to learn to get my own food and therefore I started busking for 'charity' as a boy; I played drums, danced and sang, and I became quite an entertainer. One day while I was roaming the streets, I witnessed a murder. I hid in a barrel for hours; if the murderer had found me, he would have killed me too. With the scene locked down by the Waterdeep Watch, a coroner arrived to investigate the murder scene. Her work was so fascinating and entrancing. My hiding spot was flawless, but as if I myself told her, she knew I was hiding in the barrel and waited for me to show myself after the crime scene was cleaned up. Without the guards knowing it, she waited for me to exit the barrel and grabbed me to question me. I told her everything I had seen and I could not take my eyes off her; I was completely entranced by Cornelia. From that day on, I followed Cornelia everywhere she went and she mentored me, taught me everything I know. When I was approved by the guild as a member, Cornelia gave me exotic Wildersung Wood and a book about lutherie and told me to make a lute out of it, she knew i loved music and that i had the skills necessary. I never got the time to finish it but when Cornelia died i took her ribs and incorporated them into the lute, and it is my most beloved possession.\n\nBy my guild, the Guild of Apothecaries and Physicians, this work is frowned upon\u2014'it is morbid and filthy.' I am seen as an outsider since my training was not academic, but my dedication has made me into one of the best in determining cause of death, at least by natural causes. I have been known to offend my seniors by disagreeing with their diagnosis.\n\nAt first, the dead only spoke to me figuratively, but recently I started practicing my lute in the morgue and strange things have happened, making me believe that there is more to the dead than what can be seen by normal perception. I have always felt accepted by the dead and embraced by their presence compared to some people. \n\n Before she died, Dualla didn't just give Gaius her ribs; she gave him her private audit. She told him that the Guild of Apothecaries and Physicians has been taking 'Consultation Fees from the City’s elite to sign off on false death certificates. But the secret goes deeper than just bribery: \n\n \u2014Gaius, listen. The Guild isn't just lying about how they died... they’re lying about when. I found three 'murder' victims this month whose blood had already settled and whose organs had begun to rot before the killing blow was struck. They were walking corpses, Gaius. Someone is using necromancy to animate people just long enough to commit a crime, or to act as a witness, and the Guild is being paid to 'miss' the signs of decay. If you find a body that smells of grave-dirt but looks like a fresh kill, don't trust the Guild's seal. Trust the ribs.",
+        "backstory": "I am Gaius, once a man of medicine and science, now a link between the living and the dead. I find my work with keeping the sex workers healthy stimulating; they have a 'calming' presence and appreciate the care and tenderness that they rarely get otherwise. My other interest is with the research of body and soul, how they function and intertwine. Therefore, I spend many a night in the Field of Triumph morgue with the dead, learning and experimenting. The dead bodies are given to me for my purpose, and in return I help with keeping the gladiators of the arena healthy, helping them with exercise, diet, mending wounds, operating, and giving them medicine.\n\nI was born in Waterdeep to a fairly poor family where education was not on the menu, and neither was food. I had to learn to get my own food and therefore I started busking for 'charity' as a boy; I played drums, danced and sang, and I became quite an entertainer. One day while I was roaming the streets, I witnessed a murder. I hid in a barrel for hours; if the murderer had found me, he would have killed me too. With the scene locked down by the Waterdeep Watch, a coroner arrived to investigate the murder scene. Her work was so fascinating and entrancing. My hiding spot was flawless, but as if I myself told her, she knew I was hiding in the barrel and waited for me to show myself after the crime scene was cleaned up. Without the guards knowing it, she waited for me to exit the barrel and grabbed me to question me. I told her everything I had seen and I could not take my eyes off her; I was completely entranced by Cornelia. From that day on, I followed Cornelia everywhere she went and she mentored me, taught me everything I know. When I was approved by the guild as a member, Cornelia gave me exotic Wildersung Wood and a book about lutherie and told me to make a lute out of it, she knew i loved music and that i had the skills necessary. I never got the time to finish it but when Cornelia died i took her ribs and incorporated them into the lute, and it is my most beloved possession.\n\nBy my guild, the Guild of Apothecaries and Physicians, this work is frowned upon\u2014'it is morbid and filthy.' I am seen as an outsider since my training was not academic, but my dedication has made me into one of the best in determining cause of death, at least by natural causes. I have been known to offend my seniors by disagreeing with their diagnosis.\n\nAt first, the dead only spoke to me figuratively, but recently I started practicing my lute in the morgue and strange things have happened, making me believe that there is more to the dead than what can be seen by normal perception. I have always felt accepted by the dead and embraced by their presence compared to some people. \n\n Before she died, Dualla didn't just give Gaius her ribs; she gave him her private audit. She told him that the Guild of Apothecaries and Physicians has been taking 'Consultation Fees from the City\u2019s elite to sign off on false death certificates. But the secret goes deeper than just bribery: \n\n \u2014Gaius, listen. The Guild isn't just lying about how they died... they\u2019re lying about when. I found three 'murder' victims this month whose blood had already settled and whose organs had begun to rot before the killing blow was struck. They were walking corpses, Gaius. Someone is using necromancy to animate people just long enough to commit a crime, or to act as a witness, and the Guild is being paid to 'miss' the signs of decay. If you find a body that smells of grave-dirt but looks like a fresh kill, don't trust the Guild's seal. Trust the ribs.",
         "personality": "Practical, slightly morbid, and surprisingly charming when it benefits himself.",
         "notes": "....",
         "allies": "Guild Contact, Volo, and the dead",
@@ -52,6 +52,140 @@
             "Dwarvish"
         ]
     },
+    "riff_library": [
+        {
+            "name": "Welcome Home Sanitarium",
+            "desc": ""
+        },
+        {
+            "name": "Call of Chtulu",
+            "desc": ""
+        },
+        {
+            "name": "For whom the Bell Tolls",
+            "desc": ""
+        },
+        {
+            "name": "Frogs",
+            "desc": ""
+        },
+        {
+            "name": "Eternal Rains riff",
+            "desc": ""
+        },
+        {
+            "name": "Raining Blood",
+            "desc": ""
+        },
+        {
+            "name": "Enter Sandman",
+            "desc": ""
+        },
+        {
+            "name": "Release",
+            "desc": ""
+        },
+        {
+            "name": "Down in a Hole",
+            "desc": ""
+        },
+        {
+            "name": "Punishment",
+            "desc": ""
+        },
+        {
+            "name": "Hard Time Killing Floor Blues",
+            "desc": ""
+        },
+        {
+            "name": "Rooster",
+            "desc": ""
+        },
+        {
+            "name": "Somnus",
+            "desc": ""
+        },
+        {
+            "name": "Misty Mountains",
+            "desc": ""
+        },
+        {
+            "name": "Eye of the Tiger",
+            "desc": ""
+        },
+        {
+            "name": "Saturday Saviour",
+            "desc": ""
+        },
+        {
+            "name": "Arms Wide Open",
+            "desc": ""
+        },
+        {
+            "name": "Higher",
+            "desc": ""
+        },
+        {
+            "name": "Free Fallin",
+            "desc": ""
+        },
+        {
+            "name": "Blank",
+            "desc": ""
+        },
+        {
+            "name": "Where did sleep last night",
+            "desc": ""
+        },
+        {
+            "name": "Nutshell",
+            "desc": ""
+        },
+        {
+            "name": "Ghost Riders",
+            "desc": ""
+        },
+        {
+            "name": "I Stay Away",
+            "desc": ""
+        },
+        {
+            "name": "Wanted Dead or Alive",
+            "desc": ""
+        },
+        {
+            "name": "More than a Feeling",
+            "desc": ""
+        },
+        {
+            "name": "Wish you were here",
+            "desc": ""
+        },
+        {
+            "name": "Stuck on You",
+            "desc": ""
+        },
+        {
+            "name": "Nurse who Loved you",
+            "desc": ""
+        },
+        {
+            "name": "Night Prowler",
+            "desc": ""
+        },
+        {
+            "name": "Sin City",
+            "desc": ""
+        },
+        {
+            "name": "The Siren",
+            "desc": ""
+        },
+        {
+            "name": "For those about to rock",
+            "desc": ""
+        }
+    ],
     "media": [
         {
             "title": "Gaius Playing Lute in the Morgue",
@@ -223,7 +357,14 @@
             "range": "60 ft",
             "comp": "V",
             "duration": "Instant",
-            "desc": "Insult a target. They take 1d4 psychic damage and have disadvantage on their next attack (WIS save)."
+            "desc": "Insult a target. They take 1d4 psychic damage and have disadvantage on their next attack (WIS save).",
+            "assigned_riff": "The Surgeon\u2019s Lament",
+            "assigned_riffs": [
+                "Welcome Home Sanitarium",
+                "Call of Chtulu",
+                "Frogs",
+                "Eternal Rains riff"
+            ]
         },
         {
             "name": "Eldritch Blast",
@@ -250,7 +391,12 @@
             "range": "15 ft",
             "comp": "V, S",
             "duration": "Instant",
-            "desc": "Stabilize a creature at 0 HP. If it's already stable, it regains 1 HP."
+            "desc": "Stabilize a creature at 0 HP. If it's already stable, it regains 1 HP.",
+            "assigned_riffs": [
+                "Wish you were here",
+                "I Stay Away",
+                "Release"
+            ]
         },
         {
             "name": "Mind Sliver",
@@ -270,7 +416,10 @@
             "range": "90 ft",
             "comp": "V, S, M",
             "duration": "1 min",
-            "desc": "Roll 5d8; the total is the HP of creatures you can put to sleep."
+            "desc": "Roll 5d8; the total is the HP of creatures you can put to sleep.",
+            "assigned_riffs": [
+                "Enter Sandman"
+            ]
         },
         {
             "name": "Healing Word",
@@ -279,7 +428,12 @@
             "range": "60 ft",
             "comp": "V",
             "duration": "Instant",
-            "desc": "A creature regains 1d4 + CHA modifier (+3) hit points."
+            "desc": "A creature regains 1d4 + CHA modifier (+3) hit points.",
+            "assigned_riffs": [
+                "Punishment",
+                "Rooster",
+                "Down in a Hole"
+            ]
         },
         {
             "name": "Heroism",
@@ -288,7 +442,12 @@
             "range": "Touch",
             "comp": "V, S",
             "duration": "Conc, 1 min",
-            "desc": "Creature immune to fear and gains 3 temp HP at the start of each of its turns."
+            "desc": "Creature immune to fear and gains 3 temp HP at the start of each of its turns.",
+            "assigned_riffs": [
+                "Somnus",
+                "Eye of the Tiger",
+                "Misty Mountains"
+            ]
         },
         {
             "name": "Feather Fall",
@@ -297,7 +456,12 @@
             "range": "60 ft",
             "comp": "V, M",
             "duration": "1 min",
-            "desc": "Slow the fall of up to 5 creatures. They take no falling damage."
+            "desc": "Slow the fall of up to 5 creatures. They take no falling damage.",
+            "assigned_riffs": [
+                "Free Fallin",
+                "Higher",
+                "Arms Wide Open"
+            ]
         },
         {
             "name": "Hex",
@@ -306,7 +470,11 @@
             "range": "90 feet",
             "comp": "V, S, M",
             "duration": "Conc, 1 hour",
-            "desc": "Deal extra 1d6 necrotic damage on hits. Target has disadvantage on one ability check type."
+            "desc": "Deal extra 1d6 necrotic damage on hits. Target has disadvantage on one ability check type.",
+            "assigned_riffs": [
+                "For whom the Bell Tolls",
+                "Raining Blood"
+            ]
         },
         {
             "name": "Tasha's Hideous Laughter",
@@ -322,13 +490,13 @@
         "traits": [
             "Post-Mortem Honesty: Gaius believes that only the dead are incapable of lying. As a result, he is brutally, almost surgically, honest with the living. He doesn't 'sugarcoat' a diagnosis or a situation.",
             "Intimidatingly Calm: Having spent his nights with gladiators and corpses, very little in the 'living' world scares him. While others scream at a monster, Gaius is likely squinting at it, wondering how its muscular structure supports those wings",
-            "Protective of the Disposable: He has a soft spot for the 'unseen' people of Waterdeep—urchins, sex workers, and laborers. He treats them with a gentle, professional dignity that he refuses to show to a Guild Senior or a Noble.",
+            "Protective of the Disposable: He has a soft spot for the 'unseen' people of Waterdeep\u2014urchins, sex workers, and laborers. He treats them with a gentle, professional dignity that he refuses to show to a Guild Senior or a Noble.",
             "Scientific Blasphemer: He loves proving the 'experts' wrong. There is a visible glint in his eye whenever he finds a forensic detail that contradicts a High Physician's official report."
         ],
         "behaviors": {
             "Triage Stare": "When meeting someone new, Gaius doesn't look at their face first. He looks at their jugular, their fingernails (for signs of poisoning or heart issues), or the way they breathe. To him, everyone is just a 'pre-cadaver' waiting for a diagnosis.",
             "Talking to the Ribs": "Consult Cornelia: He treats his lute like a colleague. You might find him whispering to the wood and bone while tuning it.",
-            "Temperature Check": "Gaius is obsessed with heat. He might randomly touch a wall, a table, or even a person’s hand to check for 'unnatural cold'—a sign of the 'Double-Death' Cornelia warned him about. If something is too cold, he immediately reaches for his scalpel.",
+            "Temperature Check": "Gaius is obsessed with heat. He might randomly touch a wall, a table, or even a person\u2019s hand to check for 'unnatural cold'\u2014a sign of the 'Double-Death' Cornelia warned him about. If something is too cold, he immediately reaches for his scalpel.",
             "Olfactory Library": "He has a habit of sniffing the air or even a crime scene with a disturbing intensity. He can distinguish between the smell of 'Sea Ward Lavender' and 'Almond-scented Arsenic' with terrifying accuracy",
             "The Eye-Closing": "Out of respect for his 'patients', Gaius cannot leave a body with its eyes open. Even in the middle of a chaotic street, if he passes a fresh corpse, he will stop to gently close its eyes and whisper a case number into its ear."
         },
