@@ -4,7 +4,7 @@
         "species": "Half-Elf",
         "background": "Guild Artisan / Guild Merc",
         "portrait": "data/2.png",
-        "current_ward": "North Ward(The Fancy & Frivolous)"
+        "current_ward": "South Ward(The Traveling & Tired)"
     },
     "bio": {
         "appearance": "Half-Elf with a lean build, often smelling like formaldehyde. He has a calm and collected demeanor, with a hint of morbidity in his eyes. He wears practical clothing suitable for his work, but can dress up nicely.",
@@ -376,15 +376,6 @@
             "desc": "A beam of crackling energy. Make a ranged spell attack for 1d10 force damage."
         },
         {
-            "name": "Minor Illusion",
-            "school": "Illusion",
-            "time": "1 Action",
-            "range": "30 feet",
-            "comp": "S, M",
-            "duration": "1 min",
-            "desc": "Create a sound or an image of an object within range."
-        },
-        {
             "name": "Spare the Dying",
             "school": "Necromancy",
             "time": "1 Action",
@@ -392,11 +383,7 @@
             "comp": "V, S",
             "duration": "Instant",
             "desc": "Stabilize a creature at 0 HP. If it's already stable, it regains 1 HP.",
-            "assigned_riffs": [
-                "Wish you were here",
-                "I Stay Away",
-                "Release"
-            ]
+            "assigned_riffs": []
         },
         {
             "name": "Mind Sliver",
@@ -405,7 +392,21 @@
             "range": "60 feet",
             "comp": "V",
             "duration": "1 round",
-            "desc": "1d6 psychic damage and target subtracts 1d4 from its next saving throw (INT save)."
+            "desc": "1d6 psychic damage and target subtracts 1d4 from its next saving throw (INT save).",
+            "assigned_riffs": [
+                "Wish you were here",
+                "I Stay Away",
+                "Release"
+            ]
+        },
+        {
+            "name": "Mage Hand",
+            "school": "Conjuration",
+            "time": "1 Action",
+            "range": "30 ft",
+            "comp": "V, S",
+            "duration": "1 min",
+            "desc": "A spectral hand that can carry 10 lbs and manipulate objects from a distance."
         }
     ],
     "known_spells": [
