@@ -4,7 +4,7 @@
         "species": "Half-Elf",
         "background": "Guild Artisan / Guild Merc",
         "portrait": "data/2.png",
-        "current_ward": "Dock Ward(The Rough & Salty)"
+        "current_ward": "North Ward(The Fancy & Frivolous)"
     },
     "bio": {
         "appearance": "Half-Elf with a lean build, often smelling like formaldehyde. He has a calm and collected demeanor, with a hint of morbidity in his eyes. He wears practical clothing suitable for his work, but can dress up nicely.",
@@ -351,7 +351,7 @@
         {
             "name": "Dragons",
             "weight": 0.0,
-            "quantity": 27
+            "quantity": 12
         },
         {
             "name": "Large dose of black bliss",
@@ -495,6 +495,15 @@
             "comp": "V, S, M",
             "duration": "Conc, 1 min",
             "desc": "Target falls prone and becomes incapacitated with laughter (WIS save)."
+        },
+        {
+            "name": "Unseen Servant",
+            "school": "Conjuration",
+            "time": "1 Action",
+            "range": "60 ft",
+            "comp": "V, S, M",
+            "duration": "1 hour",
+            "desc": "Create an invisible force that performs simple tasks at your command."
         }
     ],
     "persona": {
