@@ -17,7 +17,7 @@
         "other": "The Archive of The Unclaimed: Gaius has examined many bodies in his days and nights in the morgue. Once in awhile he feels a special connection with one of them, some kind of sympathy for these people who no one cared for. He tries to honor or pay a homage to them by taking small bones (sometimes teeth) from their bodies, which no one will notice, and he incorporates them into his lute. He has incorporated a bone nut, bone tuning pegs, bone inlays and a bridge made of bone, all from bodies he feel sympathy for. Now these bones are a part of Gaius's music and for every song he has played the souls that these bones belonged to have come alive and talked to him, not as individual people but as a collection of souls or as he like to call it 'the Archive' or 'the Archive of The Unclaimed'. This is his Warlock Patron, they/it tries to influence him to find whoever killed them/it or right their/it wrongs. They/It can whisper to him, tell him secrets and information that only they/it, the dead can know."
     },
     "levels": {
-        "Bard": 1,
+        "Bard": 2,
         "Warlock": 1
     },
     "subclasses": {
@@ -41,7 +41,10 @@
             "Deception",
             "Insight",
             "Performance",
-            "Persuasion"
+            "Persuasion",
+            "Medicine",
+            "Investigation",
+            "Perception"
         ],
         "tools": [
             "Alchemist's Supplies"
@@ -218,24 +221,46 @@
             "name": "The Archive of The Unclaimed",
             "source": "Warlock Patron",
             "desc": "Your lute is a reliquary for the forgotten. By incorporating bone nuts, tuning pegs, and inlays from the unclaimed dead, you have created a vessel for their collective soul. These spirits\u2014The Archive\u2014whisper secrets to you, seeking to right the wrongs of their past. They grant you your Warlock powers in exchange for your service as their hands and voice in the world of the living."
+        },
+        {
+            "name": "Jack of All Trades",
+            "desc": "You can add half your proficiency bonus, rounded down, to any ability check you make that doesn't already include your proficiency bonus.",
+            "source": "Bard (Lv. 2)"
+        },
+        {
+            "name": "Song of Rest",
+            "desc": "You can use soothing music or oration to help revitalize your wounded allies during a short rest. If you or any friendly creatures who can hear your performance regain hit points at the end of the short rest by spending one or more Hit Dice, each of those creatures regains an extra 1d6 hit points.\n\nThe extra Hit Points increase when you reach certain levels in this class: to 1d8 at 9th level, to 1d10 at 13th level, and to 1d12 at 17th level.",
+            "source": "Bard (Lv. 2)"
+        },
+        {
+            "name": "Magical Inspiration",
+            "desc": " If a creature has a Bardic Inspiration die from you and casts a spell that restores hit points or deals damage, the creature can roll that die and choose a target affected by the spell. Add the number rolled as a bonus to the hit points regained or the damage dealt. The Bardic Inspiration die is then lost.",
+            "source": "Bard (Lv. 2)"
         }
     ],
     "vitals": {
-        "hp_max": 17,
-        "hp_current": 17,
+        "hp_max": 24,
+        "hp_current": 24,
         "ac": 13,
         "speed": 30,
         "hit_dice": "1d8",
-        "hit_dice_max": 2,
-        "hit_dice_current": 2
+        "hit_dice_max": 3,
+        "hit_dice_current": 3,
+        "hp_temp": 0
     },
     "wealth": {
-        "gp": 34
+        "gp": 12
     },
     "resources": {
         "bardic_inspiration": 3,
-        "slots_bard_l1": 2,
-        "slots_pact_l1": 1
+        "slots_bard_l1": 3,
+        "slots_pact_l1": 1,
+        "slots_bard_l1_max": 3,
+        "slots_pact_l1_max": 1,
+        "slots_bard_l2_max": 0,
+        "slots_pact_l2_max": 0,
+        "slots_bard_l2": 0,
+        "slots_pact_l2": 0
     },
     "inventory": [
         {
@@ -349,14 +374,9 @@
             "quantity": 1
         },
         {
-            "name": "Dragons",
-            "weight": 0.0,
-            "quantity": 12
-        },
-        {
             "name": "Large dose of black bliss",
             "weight": 0.0,
-            "quantity": 1
+            "quantity": 12
         }
     ],
     "known_cantrips": [
@@ -421,18 +441,6 @@
     ],
     "known_spells": [
         {
-            "name": "Sleep",
-            "school": "Enchantment",
-            "time": "1 Action",
-            "range": "90 ft",
-            "comp": "V, S, M",
-            "duration": "1 min",
-            "desc": "Roll 5d8; the total is the HP of creatures you can put to sleep.",
-            "assigned_riffs": [
-                "Enter Sandman"
-            ]
-        },
-        {
             "name": "Healing Word",
             "school": "Evocation",
             "time": "1 Bonus Action",
@@ -441,9 +449,7 @@
             "duration": "Instant",
             "desc": "A creature regains 1d4 + CHA modifier (+3) hit points.",
             "assigned_riffs": [
-                "Punishment",
-                "Rooster",
-                "Down in a Hole"
+                "Enter Sandman"
             ]
         },
         {
@@ -455,9 +461,9 @@
             "duration": "Conc, 1 min",
             "desc": "Creature immune to fear and gains 3 temp HP at the start of each of its turns.",
             "assigned_riffs": [
-                "Somnus",
-                "Eye of the Tiger",
-                "Misty Mountains"
+                "Punishment",
+                "Rooster",
+                "Down in a Hole"
             ]
         },
         {
@@ -469,9 +475,9 @@
             "duration": "1 min",
             "desc": "Slow the fall of up to 5 creatures. They take no falling damage.",
             "assigned_riffs": [
-                "Free Fallin",
-                "Higher",
-                "Arms Wide Open"
+                "Somnus",
+                "Eye of the Tiger",
+                "Misty Mountains"
             ]
         },
         {
@@ -483,18 +489,10 @@
             "duration": "Conc, 1 hour",
             "desc": "Deal extra 1d6 necrotic damage on hits. Target has disadvantage on one ability check type.",
             "assigned_riffs": [
-                "For whom the Bell Tolls",
-                "Raining Blood"
+                "Free Fallin",
+                "Higher",
+                "Arms Wide Open"
             ]
-        },
-        {
-            "name": "Tasha's Hideous Laughter",
-            "school": "Enchantment",
-            "time": "1 Action",
-            "range": "30 ft",
-            "comp": "V, S, M",
-            "duration": "Conc, 1 min",
-            "desc": "Target falls prone and becomes incapacitated with laughter (WIS save)."
         },
         {
             "name": "Unseen Servant",
@@ -503,7 +501,29 @@
             "range": "60 ft",
             "comp": "V, S, M",
             "duration": "1 hour",
-            "desc": "Create an invisible force that performs simple tasks at your command."
+            "desc": "Create an invisible force that performs simple tasks at your command.",
+            "assigned_riffs": [
+                "For whom the Bell Tolls",
+                "Raining Blood"
+            ]
+        },
+        {
+            "name": "Armor of Agathys",
+            "school": "Abjuration",
+            "time": "1 Action",
+            "range": "Self",
+            "comp": "V, S, M",
+            "duration": "1 hour",
+            "desc": "Gain 5 temp HP. While active, if hit with melee, attacker takes 5 cold damage."
+        },
+        {
+            "name": "Sleep",
+            "school": "Enchantment",
+            "time": "1 Action",
+            "range": "90 ft",
+            "comp": "V, S, M",
+            "duration": "1 min",
+            "desc": "Roll 5d8; the total is the HP of creatures you can put to sleep."
         }
     ],
     "persona": {

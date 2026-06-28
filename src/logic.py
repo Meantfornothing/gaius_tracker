@@ -36,28 +36,36 @@ def calculate_spell_stats(char_data):
         "attack": prof + cha_mod        # Result: +5 [cite: 502, 503]
     }
 
-def short_rest(char_data):
-    """
-    Gaius recovers Pact Magic slots on a short rest.
-    He can also spend Hit Dice (manual entry in your app).
-    """
-    # Warlock Level 1 provides 1 Pact Slot
-    char_data["resources"]["slots_pact_l1"] = 1 
+def short_rest(char_data, healing_amount=0):
+    """Recovers Pact Magic slots and applies Hit Dice healing."""
+    # Read the max pact slots, defaulting to 1 if it somehow isn't set
+    pact_l1_max = char_data["resources"].get("slots_pact_l1_max", 1)
+    char_data["resources"]["slots_pact_l1"] = pact_l1_max 
+    
+    # Process healing
+    if healing_amount > 0:
+        current = char_data["vitals"]["hp_current"]
+        maximum = char_data["vitals"]["hp_max"]
+        char_data["vitals"]["hp_current"] = min(current + healing_amount, maximum)
+        
     return char_data
 
 def long_rest(char_data):
-    """
-    Gaius fully recovers: HP, Bard Slots, Pact Slots, and Inspiration.
-    """
-    # Recover all HP [cite: 315]
+    """Fully recovers HP, Bard Slots, Pact Slots, Hit Dice, and Inspiration."""
     char_data["vitals"]["hp_current"] = char_data["vitals"]["hp_max"]
     
-    # Recover all Spell Slots [cite: 527]
-    char_data["resources"]["slots_bard_l1"] = 2
-    char_data["resources"]["slots_pact_l1"] = 1
+    # Safely recover spell slots to their dynamically set maximums
+    char_data["resources"]["slots_bard_l1"] = char_data["resources"].get("slots_bard_l1_max", 2)
+    char_data["resources"]["slots_pact_l1"] = char_data["resources"].get("slots_pact_l1_max", 1)
+    char_data["resources"]["slots_bard_l2"] = char_data["resources"].get("slots_bard_l2_max", 0)
+    char_data["resources"]["slots_pact_l2"] = char_data["resources"].get("slots_pact_l2_max", 0)
     
-    # Recover Bardic Inspiration (resets on Long Rest until Bard lvl 5) [cite: 364]
-    char_data["resources"]["bardic_inspiration"] = 3
+    char_data["resources"]["bardic_inspiration"] = 3 # Stays at 3 until CHA increases or Bard 5
+    
+    hd_max = char_data["vitals"].get("hit_dice_max", 1)
+    hd_current = char_data["vitals"].get("hit_dice_current", 0)
+    regain_amount = max(1, hd_max // 2)
+    char_data["vitals"]["hit_dice_current"] = min(hd_max, hd_current + regain_amount)
     
     return char_data
 

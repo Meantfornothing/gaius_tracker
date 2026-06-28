@@ -3,10 +3,59 @@
 import streamlit as st
 from data_manager import save_character, load_character
 from logic import (get_modifier, calculate_spell_stats, 
-                  calculate_all_skills, calculate_saves, short_rest, long_rest, calculate_total_weight, update_hp_callback)
+                  calculate_all_skills, calculate_saves, long_rest, short_rest, calculate_total_weight, update_hp_callback)
 from constants import SPELL_LIBRARY, ACTION_DATA, CONDITION_DATA
 import random
 import os
+
+
+#FUNCTIONS
+def execute_long_rest_callback():
+    import logic # Ensure logic is imported if it isn't at the top of app.py
+    
+    # 1. Run the pure medical math from logic.py
+    g = st.session_state.gaius
+    g = logic.long_rest(g)
+    
+    # 2. Safely update Streamlit's UI cache BEFORE it draws the widget
+    st.session_state['hp_input'] = g['vitals']['hp_max']
+    
+    # 3. Save to disk
+    save_character(g)
+
+def spend_hit_die_callback():
+    g = st.session_state.gaius
+    
+    if g['vitals']['hit_dice_current'] > 0:
+        # 1. Roll the dice (dynamic CON modifier)
+        con_mod = (g['stats']['CON'] - 10) // 2
+        roll = random.randint(1, 8)
+        healing = roll + con_mod
+        
+        # 2. Apply healing and deduct hit die
+        g['vitals']['hit_dice_current'] -= 1
+        g['vitals']['hp_current'] = min(g['vitals']['hp_max'], g['vitals']['hp_current'] + healing)
+        
+        # 3. SAFELY update the UI cache so it doesn't crash!
+        st.session_state['hp_input'] = g['vitals']['hp_current']
+        
+        # 4. Save and stash the success message
+        save_character(g)
+        st.session_state['toast_msg'] = f"Rolled {roll} + {con_mod}! Healed for {healing} HP."
+
+def execute_short_rest_callback():
+    import logic
+    g = st.session_state.gaius
+    
+    # 1. Run the short rest logic (0 healing since the Hit Die button handles that)
+    g = logic.short_rest(g, healing_amount=0)
+    
+    # 2. Save the data
+    save_character(g)
+    
+    # 3. Set the notification message
+    st.session_state['toast_msg'] = "Short rest complete. Archive connection replenished. Use 'Spend Hit Die' to triage."
+#
 
 # 2. State Initialization (MUST COME BEFORE 'g = ...')
 if "gaius" not in st.session_state:
@@ -47,38 +96,63 @@ with st.sidebar:
     # --- SECTION: VITALS ---
     st.divider()
     
-    # HP Management
+    # --- UPGRADED HP & COMBAT STATE MANAGEMENT ---
+    st.subheader("🩸 Tactical Vitals")
+    
+    # 1. Main Current HP Tracker
     st.number_input(
         "Current HP",
         min_value=0,
         max_value=g['vitals']['hp_max'],
         value=g['vitals']['hp_current'],
         step=1,
-        key="hp_input",          # This name MUST match the one in logic.py
-        on_change=update_hp_callback  # This triggers the save BEFORE the rerun
+        key="hp_input",
+        on_change=update_hp_callback
     )
+    
+    # 2. ❄️ Temporary HP (For Armor of Agathys)
+    # Initialize the key in JSON if it doesn't exist yet
+    if 'hp_temp' not in g['vitals']:
+        g['vitals']['hp_temp'] = 0
+        
+    current_temp = g['vitals']['hp_temp']
+    
+    new_temp = st.number_input(
+        "Temporary HP",
+        min_value=0,
+        value=current_temp,
+        step=1,
+        key="temp_hp_widget"
+    )
+    
+    # Save instantly if you update Temp HP
+    if new_temp != current_temp:
+        g['vitals']['hp_temp'] = new_temp
+        save_character(g)
+        st.rerun()
+
+    # 3. 🧠 Concentration Warning System
+    if 'concentration' not in st.session_state:
+        st.session_state.concentration = False
+        
+    is_concentrating = st.toggle("🧘 Actively Concentrating?", value=st.session_state.concentration)
+    
+    if is_concentrating:
+        st.session_state.concentration = True
+        st.warning("⚡ **CONCENTRATION ACTIVE:** If you take damage, you must make a **CON Saving Throw** (DC 10 or half damage taken, whichever is higher)!")
+    else:
+        st.session_state.concentration = False
+    
         
     st.write(f"AC: {g['vitals']['ac']}")
-    st.write(f"**Passive Perception:** {10 + 1}") # 10 + WIS mod
+    st.write(f"**Passive Perception:** {10 + 1 + 2}") # 10 + WIS mod
     st.write(f"**Initiative:** +2") # DEX mod
     st.write(f"**Speed:** {g['vitals']['speed']} ft")
     st.write(f"**Spell Save DC:** {spell_stats['dc']}")
     st.write(f"**Spell Attack Bonus:** +{spell_stats['attack']}")
     st.write(f"**Hit Dice:** {g['vitals']['hit_dice_current']} / {g['vitals']['hit_dice_max']} (d8)")
     # Under your Hit Dice display
-    if st.button("🩹 Spend Hit Die to Heal", disabled=g['vitals']['hit_dice_current'] <= 0):
-        # Roll 1d8 + CON Modifier (Gaius has +2 CON)
-        roll = random.randint(1, 8)
-        con_mod = 2
-        total_healing = roll + con_mod
-        
-        # Apply healing
-        g['vitals']['hit_dice_current'] -= 1
-        g['vitals']['hp_current'] = min(g['vitals']['hp_max'], g['vitals']['hp_current'] + total_healing)
-        
-        save_character(g)
-        st.toast(f"Rolled {roll} + 2! Healed for {total_healing} HP.")
-        st.rerun()
+
 
     # --- SECTION: BARDIC MAGIC ---
     st.divider()
@@ -94,7 +168,7 @@ with st.sidebar:
 
     # Bard Spell Slots (Lvl 1)
     c_bs1, c_bs2 = st.columns([2, 1])
-    c_bs1.write(f"Bard Slots: **{g['resources']['slots_bard_l1']} / 2**")
+    c_bs1.write(f"Bard Slots: **{g['resources']['slots_bard_l1']} / 3**")
     if c_bs2.button("🪄 Use", key="use_bs", disabled=g['resources']['slots_bard_l1'] <= 0):
         g['resources']['slots_bard_l1'] -= 1
         save_character(g)
@@ -112,34 +186,30 @@ with st.sidebar:
         save_character(g)
         st.rerun()
 
-    # --- SECTION: RESTING ---
+
+# --- SECTION: RESTING ---
     st.divider()
-    if st.button("☕ Short Rest", use_container_width=True):
-        # Pact slots return on Short Rest
-        g['resources']['slots_pact_l1'] = 1
-        save_character(g)
-        st.success("The Archive is replenished.")
-        st.rerun()
+    st.write(f"**Hit Dice:** {g['vitals']['hit_dice_current']} / {g['vitals']['hit_dice_max']} (d8)")
+    
+    # Check for and display the healing/resting messages from callbacks
+    if st.session_state.get('toast_msg'):
+        st.toast(st.session_state['toast_msg'])
+        st.session_state['toast_msg'] = ""
+
+    # The standalone Hit Die Button
+    if st.button("🩹 Spend Hit Die to Heal", on_click=spend_hit_die_callback, disabled=g['vitals']['hit_dice_current'] <= 0):
+        pass # The math is handled safely in the callback!
+
+    st.divider()
+    
+    # Updated Short Rest (Safely connected to logic.py!)
+    if st.button("☕ Short Rest", on_click=execute_short_rest_callback, use_container_width=True):
+        pass # Handled by callback and toast!
         
-    if st.button("🛌 Long Rest", use_container_width=True):
-        # 1. Reset HP and Spell Slots
-        g['vitals']['hp_current'] = g['vitals']['hp_max']
-        g['resources']['slots_bard_l1'] = 2
-        g['resources']['slots_pact_l1'] = 1
-        g['resources']['bardic_inspiration'] = 3
-        
-        # 2. Regain Hit Dice (Official Rule: Regain half of max, min 1)
-        regain_amount = max(1, g['vitals']['hit_dice_max'] // 2)
-        
-        # Update current Hit Dice, but don't exceed the maximum
-        g['vitals']['hit_dice_current'] = min(
-            g['vitals']['hit_dice_max'], 
-            g['vitals']['hit_dice_current'] + regain_amount
-        )
-        
-        save_character(g)
-        st.success(f"Restored! Regained {regain_amount} Hit Die.")
-        st.rerun()
+    # Long Rest (Safely connected to logic.py!)
+    if st.button("🛌 Long Rest", on_click=execute_long_rest_callback, use_container_width=True):
+        pass # Handled by callback and toast!
+
 
 # --- MAIN DASHBOARD ---
 st.title(f"🎭 {g['meta']['name']}")
@@ -193,8 +263,6 @@ with tab_char:
     # Skill bonuses (Persuasion +5, etc.) and Saving Throws
         pass
 
-
-
 # --- 🧪 FOLDER 2: THE ARCHIVE ---
 # This is Gaius's supernatural engine—always keep this in the middle for easy access.
 with tab_archive:
@@ -215,8 +283,8 @@ with tab_archive:
 # --- ⚖️ FOLDER 3: GAME MECHANICS ---
 # The "Reference Manual" for when things get chaotic.
 with tab_mechanics:
-    st_m1, st_m2, st_m3 = st.tabs([
-        "⚔️ Actions", "🤒 Conditions", "🖼️ Media"
+    st_m1, st_m2, st_m3, st_m4 = st.tabs([
+        "⚔️ Actions", "🤒 Conditions", "🖼️ Media", "🆙 Advancement"
     ])
     
     with st_m1:
@@ -229,6 +297,10 @@ with tab_mechanics:
 
     with st_m3:
     # Portrait + Other media images
+        pass
+
+    with st_m4:
+        # Advancement rules and mechanics
         pass
 
 with st_m1:
@@ -322,6 +394,132 @@ with st_m3:
                     save_character(g)
                     st.success(f"Added {new_title} to the archive!")
                     st.rerun()
+
+with st_m4:
+    st.caption("Perform adjustments here when Gaius integrates new clinical or eldritch experiences.")
+    
+    if 'levels' not in g:
+        g['levels'] = {"Bard": 1, "Warlock": 0}
+
+    with st.container(border=True):
+        st.subheader("🔬 Class Selection")
+        
+        current_bard = g['levels'].get('Bard', 1)
+        current_warlock = g['levels'].get('Warlock', 0)
+        
+        col_lv1, col_lv2 = st.columns(2)
+        col_lv1.metric("Current Bard Level", f"Lv. {current_bard}")
+        col_lv2.metric("Current Warlock Level", f"Lv. {current_warlock}")
+        
+        class_choice = st.radio("Select the class that is leveling up:", ["Bard", "Warlock"], horizontal=True)
+        
+        st.divider()
+        st.subheader("🩸 Vitality Increase (Hit Points & Hit Dice)")
+        
+        con_modifier = (g['stats']['CON'] - 10) // 2
+        
+        col_hp1, col_hp2 = st.columns(2)
+        with col_hp1:
+            hp_method = st.radio("HP Calculation Method", ["Fixed (Average)", "Manual Roll"])
+            if hp_method == "Fixed (Average)":
+                hp_gain = 5 + con_modifier
+                st.info(f"Standard Gain: +5 (Class) + {con_modifier} (CON) = **+{hp_gain} Max HP**")
+            else:
+                hp_rolled = st.number_input("Enter rolled value (d8):", min_value=1, max_value=8, value=5)
+                hp_gain = hp_rolled + con_modifier
+                st.info(f"Surgical Gain: {hp_rolled} (Roll) + {con_modifier} (CON) = **+{hp_gain} Max HP**")
+                
+        with col_hp2:
+            current_max = g['vitals']['hp_max']
+            st.markdown(f"**Current Max HP:** `{current_max}`")
+            st.markdown(f"**New Projected Max HP:** `{current_max + hp_gain}`")
+            
+            hd_max = g['vitals'].get('hit_dice_max', current_bard + current_warlock)
+            st.markdown(f"**Current Hit Dice:** `{hd_max}d8` ➡️ Projected: `{hd_max + 1}d8`")
+
+        # --- NEW: RESOURCE EXPANSION ---
+        st.divider()
+        st.subheader("🔮 Resource Expansion")
+        st.caption("Did this level-up grant Gaius new spell slots or max inspiration?")
+        
+        c_res1, c_res2 = st.columns(2)
+        with c_res1:
+            add_bard_l1 = st.number_input("Add to Max Bard Lvl 1 Slots:", min_value=0, value=0)
+            add_pact_l1 = st.number_input("Add to Max Pact Lvl 1 Slots:", min_value=0, value=0)
+        with c_res2:
+            add_bard_l2 = st.number_input("Add to Max Bard Lvl 2 Slots:", min_value=0, value=0)
+            add_pact_l2 = st.number_input("Add to Max Pact Lvl 2 Slots:", min_value=0, value=0)
+
+        # --- FEATURES (DYNAMIC MULTI-ENTRY) ---
+        st.divider()
+        st.subheader("📜 New Clinical Discoveries (Features)")
+        st.caption("Record multiple new techniques unlocked at this level (e.g., Song of Rest, Jack of All Trades).")
+
+        # 1. Initialize a counter in Streamlit's brain
+        if 'new_feat_count' not in st.session_state:
+            st.session_state.new_feat_count = 1
+
+        # 2. Button to add more surgical notes
+        if st.button("➕ Add Another Feature Field"):
+            st.session_state.new_feat_count += 1
+
+        # 3. Dynamically generate the exact number of input boxes you requested
+        features_to_add = []
+        for i in range(st.session_state.new_feat_count):
+            with st.container(border=True):
+                # Streamlit requires a unique 'key' for generated inputs so it remembers what you typed!
+                f_name = st.text_input(f"Feature {i+1} Name", key=f"feat_name_{i}")
+                f_desc = st.text_area(f"Feature {i+1} Description", key=f"feat_desc_{i}")
+                
+                # If you wrote a name, prep it for the database
+                if f_name:
+                    features_to_add.append({"name": f_name, "desc": f_desc})
+
+        st.divider()
+        
+        # --- 🧪 THE SURGERY BUTTON ---
+        if st.button("🩺 Execute Medical Advancement", use_container_width=True):
+            # 1. Update Levels
+            if class_choice == "Bard":
+                g['levels']['Bard'] = current_bard + 1
+            else:
+                g['levels']['Warlock'] = current_warlock + 1
+                
+            # 2. Update HP & Hit Dice
+            g['vitals']['hp_max'] += hp_gain
+            g['vitals']['hp_current'] += hp_gain
+            g['vitals']['hit_dice_max'] = hd_max + 1
+            g['vitals']['hit_dice_current'] = g['vitals'].get('hit_dice_current', hd_max) + 1
+            
+            # 3. Update Resource Maximums
+            g['resources']['slots_bard_l1_max'] = g['resources'].get('slots_bard_l1_max', 2) + add_bard_l1
+            g['resources']['slots_pact_l1_max'] = g['resources'].get('slots_pact_l1_max', 1) + add_pact_l1
+            g['resources']['slots_bard_l2_max'] = g['resources'].get('slots_bard_l2_max', 0) + add_bard_l2
+            g['resources']['slots_pact_l2_max'] = g['resources'].get('slots_pact_l2_max', 0) + add_pact_l2
+            
+            # Refill the added slots immediately
+            g['resources']['slots_bard_l1'] = g['resources']['slots_bard_l1_max']
+            g['resources']['slots_pact_l1'] = g['resources']['slots_pact_l1_max']
+            g['resources']['slots_bard_l2'] = g['resources']['slots_bard_l2_max']
+            g['resources']['slots_pact_l2'] = g['resources']['slots_pact_l2_max']
+            
+            # 4. Append ALL entered features via a loop
+            if 'features' not in g:
+                g['features'] = []
+                
+            for feat in features_to_add:
+                g['features'].append({
+                    "name": feat["name"],
+                    "desc": feat["desc"],
+                    "source": f"{class_choice} (Lv. {g['levels'][class_choice]})"
+                })
+                
+            # Reset the dynamic box counter for your next level up
+            st.session_state.new_feat_count = 1
+                
+            save_character(g)
+            st.success(f"🧬 Level up completed! {len(features_to_add)} new frequencies integrated.")
+            st.rerun()
 
 with st_a1:
     # 1. Fetch available Riff names from your library
@@ -565,10 +763,43 @@ with st_c3:
 with st_c4:
     # Inventory Header
     st.subheader("🎒 Equipment & Loot")
-    # ⚖️ Weight Header
-    # In your Inventory Tab
+    
+    # --- 🪙 WEALTH & CAPITAL MANAGEMENT ---
+    # Safely read the gold pieces from JSON, default to 0 if missing
+    current_gp = g.get('wealth', {}).get('gp', 0)
+
+    # Create a clean, structural layout for financial adjustments
+    w_col1, w_col2 = st.columns([1, 2])
+
+    with w_col1:
+        st.metric(label="Total Wealth", value=f"{current_gp} gp")
+
+    with w_col2:
+        # Transaction input
+        gold_delta = st.number_input("Transaction Amount (gp)", min_value=0, value=0, step=1, key="gold_transaction")
+        
+        btn_col1, btn_col2 = st.columns(2)
+        with btn_col1:
+            if st.button("➕ Add Gold", use_container_width=True, disabled=gold_delta == 0):
+                if 'wealth' not in g:
+                    g['wealth'] = {"gp": 0}
+                g['wealth']['gp'] += gold_delta
+                save_character(g)
+                st.toast(f"Deposited {gold_delta} gp into assets.")
+                st.rerun()
+                
+        with btn_col2:
+            can_afford = current_gp >= gold_delta
+            if st.button("➖ Spend Gold", use_container_width=True, disabled=gold_delta == 0 or not can_afford):
+                g['wealth']['gp'] -= gold_delta
+                save_character(g)
+                st.toast(f"Withdrew {gold_delta} gp for expenses.")
+                st.rerun()
+
+    st.divider()
+
+    # ⚖️ Weight Header & Capacity Calculations
     current_weight = calculate_total_weight(g['inventory'])
-    st.write(f"Total Weight: {current_weight} / 120 lbs")
     capacity = g['stats']['STR'] * 15
     
     col_w1, col_w2 = st.columns([3, 1])
@@ -597,9 +828,10 @@ with st_c4:
 
     st.divider()
 
-    # 🎒 Item List
+    # 🎒 Item List (Surgically secured index checking)
+    items_to_remove = None
+    
     for i, item in enumerate(g['inventory']):
-        # Using columns to create a "row" for each item
         cols = st.columns([3, 1, 1, 1])
         cols[0].write(f"**{item['name']}**")
         cols[1].write(f"{item['weight']} lbs")
@@ -607,17 +839,21 @@ with st_c4:
         # Quantity management
         new_qty = cols[2].number_input("Qty", value=item.get('quantity', 1), key=f"qty_{i}", min_value=0)
         
-        # If Qty is 0 or Delete is pressed
+        # Catch if a row needs deletion
         if cols[3].button("🗑️", key=f"del_{i}") or (new_qty == 0):
-            g['inventory'].pop(i)
-            save_character(g)
-            st.rerun()
+            items_to_remove = i
             
-        # Update quantity in real-time
-        if new_qty != item.get('quantity', 1):
+        # Update quantity in real-time if changed
+        elif new_qty != item.get('quantity', 1):
             g['inventory'][i]['quantity'] = new_qty
             save_character(g)
             st.rerun()
+            
+    # Safely handle the deletion outside of the active layout loop
+    if items_to_remove is not None:
+        g['inventory'].pop(items_to_remove)
+        save_character(g)
+        st.rerun()
 
 with st_c5:
     #backstory
