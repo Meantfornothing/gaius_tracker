@@ -130,7 +130,9 @@ with st.sidebar:
         g['vitals']['hp_temp'] = new_temp
         save_character(g)
         st.rerun()
-
+    # Quick reminder if Armor of Agathys is ticking
+    if g['vitals'].get('hp_temp', 0) > 0:
+        st.info(f"❄️ **Armor of Agathys Active:** While you have these {g['vitals']['hp_temp']} Temp HP, any creature that hits you with a melee attack takes **5 Cold Damage** automatically!")
     # 3. 🧠 Concentration Warning System
     if 'concentration' not in st.session_state:
         st.session_state.concentration = False
@@ -142,8 +144,8 @@ with st.sidebar:
         st.warning("⚡ **CONCENTRATION ACTIVE:** If you take damage, you must make a **CON Saving Throw** (DC 10 or half damage taken, whichever is higher)!")
     else:
         st.session_state.concentration = False
-    
-        
+
+
     st.write(f"AC: {g['vitals']['ac']}")
     st.write(f"**Passive Perception:** {10 + 1 + 2}") # 10 + WIS mod
     st.write(f"**Initiative:** +2") # DEX mod
@@ -153,6 +155,36 @@ with st.sidebar:
     st.write(f"**Hit Dice:** {g['vitals']['hit_dice_current']} / {g['vitals']['hit_dice_max']} (d8)")
     # Under your Hit Dice display
 
+
+    # --- 🛑 CONDITION & REMINDER MONITOR ---
+    with st.container(border=True):
+        st.subheader("⚠️ Status Effects & Reminders")
+        
+        # Checkbox conditions common in combat
+        if 'conditions' not in g:
+            g['conditions'] = []
+            
+        common_conditions = ["Blinded", "Charmed", "Frightened", "Grappled", "Incapacitated", "Poisoned", "Prone", "Restrained"]
+        
+        selected_conditions = st.multiselect(
+            "Active Conditions:",
+            options=common_conditions,
+            default=[c for c in g['conditions'] if c in common_conditions]
+        )
+        
+        # Save conditions if changed
+        if set(selected_conditions) != set(g['conditions']):
+            g['conditions'] = selected_conditions
+            save_character(g)
+            st.rerun()
+            
+        # Context-aware alerts based on what is happening to Gaius
+        if "Poisoned" in g['conditions']:
+            st.error("🤢 **Poisoned State:** You have disadvantage on Attack Rolls and Ability Checks!")
+        if "Frightened" in g['conditions']:
+            st.error("😨 **Frightened State:** You have disadvantage on Ability Checks and Attack Rolls while the source of fear is within line of sight. You can't willingly move closer to it.")
+            
+        
 
     # --- SECTION: BARDIC MAGIC ---
     st.divider()
@@ -702,6 +734,7 @@ with st_c1:
         st.subheader("🗣️ Languages")
         for lang in g['proficiencies'].get('languages', []):
             st.write(f"- {lang}")
+            
 
 with st_c2:
         # Persona Traits + Behaviors
