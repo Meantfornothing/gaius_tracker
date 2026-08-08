@@ -240,7 +240,7 @@
     ],
     "vitals": {
         "hp_max": 24,
-        "hp_current": 24,
+        "hp_current": 10,
         "ac": 13,
         "speed": 30,
         "hit_dice": "1d8",
@@ -249,12 +249,12 @@
         "hp_temp": 0
     },
     "wealth": {
-        "gp": 12
+        "gp": 11
     },
     "resources": {
-        "bardic_inspiration": 3,
-        "slots_bard_l1": 3,
-        "slots_pact_l1": 1,
+        "bardic_inspiration": 0,
+        "slots_bard_l1": 0,
+        "slots_pact_l1": 0,
         "slots_bard_l1_max": 3,
         "slots_pact_l1_max": 1,
         "slots_bard_l2_max": 0,

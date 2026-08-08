@@ -1,6 +1,8 @@
 # src/app.py
 
 import streamlit as st
+import sys
+import json
 from data_manager import save_character, load_character
 from logic import (get_modifier, calculate_spell_stats, 
                   calculate_all_skills, calculate_saves, long_rest, short_rest, calculate_total_weight, update_hp_callback)
@@ -242,6 +244,17 @@ with st.sidebar:
     if st.button("🛌 Long Rest", on_click=execute_long_rest_callback, use_container_width=True):
         pass # Handled by callback and toast!
 
+
+
+
+# --- 🔌 REMOTE POWER DOWN ---
+with st.sidebar.expander("🔌 Power Controls"):
+    st.caption("Release system lock and allow desktop to hibernate.")
+    
+    if st.button("🔴 Stop Server", use_container_width=True):
+        st.toast("Releasing systemd-inhibit lock...")
+        # Terminates Python -> systemd-inhibit drops -> idle timer starts
+        os._exit(0)
 
 # --- MAIN DASHBOARD ---
 st.title(f"🎭 {g['meta']['name']}")
