@@ -430,13 +430,13 @@
             ]
         },
         {
-            "name": "Mage Hand",
-            "school": "Conjuration",
+            "name": "Minor Illusion",
+            "school": "Illusion",
             "time": "1 Action",
             "range": "30 ft",
-            "comp": "V, S",
+            "comp": "S, M",
             "duration": "1 min",
-            "desc": "A spectral hand that can carry 10 lbs and manipulate objects from a distance."
+            "desc": "Create a sound or an image of an object that fits in a 5ft cube."
         }
     ],
     "known_spells": [
