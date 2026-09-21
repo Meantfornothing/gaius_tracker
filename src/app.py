@@ -11,6 +11,7 @@ import random
 import os
 
 
+
 #FUNCTIONS
 def execute_long_rest_callback():
     import logic # Ensure logic is imported if it isn't at the top of app.py
@@ -902,16 +903,37 @@ with st_c4:
         st.rerun()
 
 with st_c5:
+
+    # Define the path to your new markdown file
+    BACKSTORY_FILE = os.path.join("data", "backstory.md")
+
+    # Ensure the file exists so the app doesn't crash
+    if not os.path.exists(BACKSTORY_FILE):
+        with open(BACKSTORY_FILE, "w", encoding="utf-8") as f:
+            f.write("Gaius's clinical history and eldritch encounters will be recorded here.")
+
+    # Read the file
+    with open(BACKSTORY_FILE, "r", encoding="utf-8") as f:
+        backstory_text = f.read()
     #backstory
-    st.subheader(f"📖 The Records of Gaius")
-    # Display the full backstory in a styled block
-    st.subheader("Background & History")
-    st.markdown(f"""
-    > {g['bio']['backstory']}
-    """)
-    st.markdown(f"""    
-    > {g['bio']['other']}
-    """)
+    # --- THE UI DISPLAY ---
+    st.subheader("📖 Case File: Gaius")
+
+    # An elegant toggle so you can edit the text directly inside the app!
+    edit_lore = st.toggle("✏️ Edit Case File")
+
+    if edit_lore:
+        # Edit Mode
+        new_backstory = st.text_area("Edit Backstory (Markdown supported)", value=backstory_text, height=500)
+        
+        if st.button("💾 Save to Archive", use_container_width=True):
+            with open(BACKSTORY_FILE, "w", encoding="utf-8") as f:
+                f.write(new_backstory)
+            st.success("Case file updated.")
+            st.rerun()
+    else:
+        # Read Mode (Renders beautifully with Markdown formatting)
+        st.markdown(backstory_text)
 
     st.divider()
     st.subheader("Connections & Allies")
