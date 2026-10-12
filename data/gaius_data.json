@@ -4,12 +4,12 @@
         "species": "Half-Elf",
         "background": "Guild Artisan / Guild Merc",
         "portrait": "data/2.png",
-        "current_ward": "Dock Ward(The Rough & Salty)"
+        "current_ward": "Castle Ward(The Lawful & Lethargic)"
     },
     "bio": {
         "appearance": "Half-Elf with a lean build, often smelling like formaldehyde. He has a calm and collected demeanor, with a hint of morbidity in his eyes. He wears practical clothing suitable for his work, but can dress up nicely.",
         "personality": "Practical, slightly morbid, and surprisingly charming when it benefits himself.",
-        "notes": "Gaius is now the co-owner of trollskull manor which he thinks could make a good hidden clinic where he could treat people who are too afraid to go to real guild physicians. He also thinks its a good place to hide refugees. He needs to get the word out without raising suspicion. A good approach would probably be to make the place into a pub again and run stuff in the background, have it as a front. \n\nDu snackar med en snubbe som heter Vamor som du k\u00e4nner till \u00e4r en del av Shard Shunners(allierade med Xanathar) han har l\u00f6st droger till dig tidigare och s\u00e4ljer Black Bliss till dig f\u00f6r 10 dragons.\n\nDal Akar - Gnomen\n\nTanniga Tom pratar om stone of golor som kan avsl\u00f6ja the masked lords. \n\nValetta - long mech lady\nClem och Mira - ",
+        "notes": "Gaius is now the co-owner of trollskull manor which he thinks could make a good hidden clinic where he could treat people who are too afraid to go to real guild physicians. He also thinks its a good place to hide refugees. He needs to get the word out without raising suspicion. A good approach would probably be to make the place into a pub again and run stuff in the background, have it as a front. \n\nDu snackar med en snubbe som heter Vamor som du k\u00e4nner till \u00e4r en del av Shard Shunners(allierade med Xanathar) han har l\u00f6st droger till dig tidigare och s\u00e4ljer Black Bliss till dig f\u00f6r 10 dragons.\n\nDal Akar - Gnomen\n\nTanniga Tom pratar om stone of golor som kan avsl\u00f6ja the masked lords. \n\nValetta - long mech lady\nClem och Mira - \n\nMiri - zhentarim boss? \nV\u00e5ran manik\u00e4ng \u00e4r \"Dockan\" - en nimblewright?",
         "allies": "Guild Contact, Volo, and the dead",
         "enemies": "Elder guild members who disapprove of his methods",
         "organizations": "Guild of Alchemists, Apothecaries and Physicians"
@@ -243,16 +243,16 @@
         "speed": 30,
         "hit_dice": "1d8",
         "hit_dice_max": 3,
-        "hit_dice_current": 2,
+        "hit_dice_current": 1,
         "hp_temp": 0
     },
     "wealth": {
-        "gp": 8
+        "gp": 17
     },
     "resources": {
-        "bardic_inspiration": 2,
-        "slots_bard_l1": 2,
-        "slots_pact_l1": 1,
+        "bardic_inspiration": 1,
+        "slots_bard_l1": 0,
+        "slots_pact_l1": 0,
         "slots_bard_l1_max": 3,
         "slots_pact_l1_max": 1,
         "slots_bard_l2_max": 0,
