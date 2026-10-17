@@ -2,10 +2,16 @@
 
 import streamlit as st
 import sys
+import os
+
+# Ensure local modules can be resolved regardless of execution directory
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 import json
 from data_manager import save_character, load_character
-from logic import (get_modifier, calculate_spell_stats, 
-                  calculate_all_skills, calculate_saves, long_rest, short_rest, calculate_total_weight, update_hp_callback)
+from logic import (get_modifier, get_proficiency_bonus, calculate_spell_stats, 
+                  calculate_all_skills, calculate_saves, long_rest, short_rest,
+                  calculate_total_weight, update_hp_callback)
 from constants import SPELL_LIBRARY, ACTION_DATA, CONDITION_DATA
 import random
 import os
@@ -70,6 +76,10 @@ if "gaius" not in st.session_state:
     # Initialize missing keys if they aren't in your JSON
     if "known_spells" not in data:
         data["known_spells"] = []
+    if "proficiencies" not in data:
+        data["proficiencies"] = {}
+    if "expertise" not in data["proficiencies"]:
+        data["proficiencies"]["expertise"] = []
         
     st.session_state.gaius = data
 
@@ -79,6 +89,7 @@ g = st.session_state.gaius
 spell_stats = calculate_spell_stats(g)
 all_skills = calculate_all_skills(g)
 saves = calculate_saves(g)
+prof_bonus = get_proficiency_bonus(g['levels'])
 init_mod = get_modifier(g['stats']['DEX']) # Result: +2 
 
 with st.sidebar:
@@ -150,9 +161,11 @@ with st.sidebar:
 
 
     st.write(f"AC: {g['vitals']['ac']}")
-    st.write(f"**Passive Perception:** {10 + 1 + 2}") # 10 + WIS mod
-    st.write(f"**Initiative:** +2") # DEX mod
+    st.write(f"**Passive Perception:** {10 + all_skills['Perception']['bonus']}")
+    init_sign = "+" if init_mod >= 0 else ""
+    st.write(f"**Initiative:** {init_sign}{init_mod}") # DEX mod
     st.write(f"**Speed:** {g['vitals']['speed']} ft")
+    st.write(f"**Proficiency Bonus:** +{prof_bonus}")
     st.write(f"**Spell Save DC:** {spell_stats['dc']}")
     st.write(f"**Spell Attack Bonus:** +{spell_stats['attack']}")
     st.write(f"**Hit Dice:** {g['vitals']['hit_dice_current']} / {g['vitals']['hit_dice_max']} (d8)")
@@ -312,7 +325,7 @@ with tab_char:
 # --- 🧪 FOLDER 2: THE ARCHIVE ---
 # This is Gaius's supernatural engine—always keep this in the middle for easy access.
 with tab_archive:
-    st_a1, st_a2, st_a3 = st.tabs(["✨ Spellbook", "👻 Ward Resonance", "🎵 Resonance Catalog"])
+    st_a1, st_a2, st_a3 = st.tabs(["✨ Spellbook", "👻 Spirits from Beyond", "🎵 Resonance Catalog"])
     
     with st_a1:
         # Your list of known Bard and Warlock spells
@@ -459,6 +472,12 @@ with st_m4:
         
         class_choice = st.radio("Select the class that is leveling up:", ["Bard", "Warlock"], horizontal=True)
         
+        new_bard_level = current_bard + (1 if class_choice == "Bard" else 0)
+        new_warlock_level = current_warlock + (1 if class_choice == "Warlock" else 0)
+        proj_levels = {"Bard": new_bard_level, "Warlock": new_warlock_level}
+        proj_prof = get_proficiency_bonus(proj_levels)
+        proj_exp = proj_prof * 2
+        
         st.divider()
         st.subheader("🩸 Vitality Increase (Hit Points & Hit Dice)")
         
@@ -495,6 +514,51 @@ with st_m4:
         with c_res2:
             add_bard_l2 = st.number_input("Add to Max Bard Lvl 2 Slots:", min_value=0, value=0)
             add_pact_l2 = st.number_input("Add to Max Pact Lvl 2 Slots:", min_value=0, value=0)
+
+        # --- EXPERTISE SELECTION ---
+        st.divider()
+        st.subheader("🎓 Clinical Expertise")
+        
+        if class_choice == "Bard" and new_bard_level == 3:
+            st.info("⭐ **Bard Level 3 Feature Unlocked: Expertise!** Choose 2 skill proficiencies. Your proficiency bonus is doubled for any ability check you make that uses either of the chosen proficiencies.")
+        elif class_choice == "Bard" and new_bard_level == 10:
+            st.info("⭐ **Bard Level 10 Feature Unlocked: Expertise!** Choose 2 additional skill proficiencies for double proficiency bonus.")
+        else:
+            st.caption(f"Choose skills for Expertise (doubles proficiency bonus from +{proj_prof} to +{proj_exp}).")
+
+        all_skill_names = [
+            "Acrobatics", "Animal Handling", "Arcana", "Athletics", "Deception",
+            "History", "Insight", "Intimidation", "Investigation", "Medicine",
+            "Nature", "Perception", "Performance", "Persuasion", "Religion",
+            "Sleight of Hand", "Stealth", "Survival"
+        ]
+        current_expertise = g.get('proficiencies', {}).get('expertise', [])
+        
+        chosen_expertise = st.multiselect(
+            "Select Skills for Expertise:",
+            options=all_skill_names,
+            default=[s for s in current_expertise if s in all_skill_names],
+            key="advancement_expertise",
+            help="Bard Expertise grants double proficiency bonus to chosen skills."
+        )
+
+        if chosen_expertise:
+            skill_map_preview = {
+                "Acrobatics": "DEX", "Animal Handling": "WIS", "Arcana": "INT",
+                "Athletics": "STR", "Deception": "CHA", "History": "INT",
+                "Insight": "WIS", "Intimidation": "CHA", "Investigation": "INT",
+                "Medicine": "WIS", "Nature": "INT", "Perception": "WIS",
+                "Performance": "CHA", "Persuasion": "CHA", "Religion": "INT",
+                "Sleight of Hand": "DEX", "Stealth": "DEX", "Survival": "WIS"
+            }
+            preview_items = []
+            for s in chosen_expertise:
+                stat = skill_map_preview[s]
+                mod = get_modifier(g['stats'][stat])
+                total_b = mod + proj_exp
+                sign = "+" if total_b >= 0 else ""
+                preview_items.append(f"**{s}** ({sign}{total_b})")
+            st.markdown(f"🔬 **Projected Expertise Bonus (+{proj_exp}):** " + ", ".join(preview_items))
 
         # --- FEATURES (DYNAMIC MULTI-ENTRY) ---
         st.divider()
@@ -549,10 +613,31 @@ with st_m4:
             g['resources']['slots_bard_l2'] = g['resources']['slots_bard_l2_max']
             g['resources']['slots_pact_l2'] = g['resources']['slots_pact_l2_max']
             
-            # 4. Append ALL entered features via a loop
+            # 4. Update Expertise & Proficiencies
+            if 'proficiencies' not in g:
+                g['proficiencies'] = {}
+            prev_expertise = g['proficiencies'].get('expertise', [])
+            g['proficiencies']['expertise'] = chosen_expertise
+            
+            if 'skills' not in g['proficiencies']:
+                g['proficiencies']['skills'] = []
+            for s in chosen_expertise:
+                if s not in g['proficiencies']['skills']:
+                    g['proficiencies']['skills'].append(s)
+
+            # 5. Append ALL entered features via a loop
             if 'features' not in g:
                 g['features'] = []
                 
+            # Automatically record newly gained expertise as a feature if not already added
+            new_exp = [s for s in chosen_expertise if s not in prev_expertise]
+            if new_exp and not any(f.get('name', '').strip().lower() == 'expertise' for f in features_to_add):
+                features_to_add.append({
+                    "name": "Expertise",
+                    "desc": f"Doubled proficiency bonus for: {', '.join(new_exp)}.",
+                    "source": f"{class_choice} (Lv. {g['levels'][class_choice]})"
+                })
+
             for feat in features_to_add:
                 g['features'].append({
                     "name": feat["name"],
@@ -564,7 +649,8 @@ with st_m4:
             st.session_state.new_feat_count = 1
                 
             save_character(g)
-            st.success(f"🧬 Level up completed! {len(features_to_add)} new frequencies integrated.")
+            exp_info = f" | Expertise: {', '.join(chosen_expertise)}" if chosen_expertise else ""
+            st.success(f"🧬 Level up completed! {len(features_to_add)} new frequencies integrated.{exp_info}")
             st.rerun()
 
 with st_a1:
@@ -595,17 +681,22 @@ with st_a1:
                     st.rerun()
 
                 st.divider()
-                st.caption(f"{spell['school']} | {spell['range']}")
-                st.write(spell['desc'])
+                time_str = spell.get('time', '1 Action')
+                dur_str = spell.get('duration', 'Instant')
+                range_str = spell.get('range', 'Self')
+                school_str = spell.get('school', '')
+                comp_str = f" ({spell['comp']})" if spell.get('comp') else ""
+                st.caption(f"⏱️ **Time:** {time_str} | 📏 **Range:** {range_str} | ⏳ **Duration:** {dur_str} | 🔮 {school_str}{comp_str}")
+                st.write(spell.get('desc', ''))
                 
                 if st.button("Forget", key=f"del_can_{i}"):
                     g["known_cantrips"].pop(i)
                     save_character(g)
                     st.rerun()
 
-    # --- RIGHT COLUMN: 1st LEVEL SPELLS ---
+    # --- RIGHT COLUMN: KNOWN SPELLS ---
     with col_right:
-        st.subheader("🔥 1st Level Spells")
+        st.subheader("🔥 Known Spells")
         for i, spell in enumerate(g.get("known_spells", [])):
             with st.expander(f"{spell['name']}"):
                 # MULTISELECT for Riffs
@@ -624,8 +715,13 @@ with st_a1:
                     st.rerun()
 
                 st.divider()
-                st.caption(f"{spell['school']} | {spell['range']}")
-                st.write(spell['desc'])
+                time_str = spell.get('time', '1 Action')
+                dur_str = spell.get('duration', 'Instant')
+                range_str = spell.get('range', 'Self')
+                school_str = spell.get('school', '')
+                comp_str = f" ({spell['comp']})" if spell.get('comp') else ""
+                st.caption(f"⏱️ **Time:** {time_str} | 📏 **Range:** {range_str} | ⏳ **Duration:** {dur_str} | 🔮 {school_str}{comp_str}")
+                st.write(spell.get('desc', ''))
                 
                 if st.button("Forget", key=f"del_lvl_{i}"):
                     g["known_spells"].pop(i)
@@ -640,10 +736,21 @@ with st_a1:
     with col_sel1:
         c_choice = st.selectbox("Select Class", ["Bard", "Warlock"])
     with col_sel2:
-        l_choice = st.selectbox("Select Level", ["Cantrips", "Level 1"])
+        l_choice = st.selectbox("Select Level", list(SPELL_LIBRARY[c_choice].keys()))
 
     available_options = [s['name'] for s in SPELL_LIBRARY[c_choice][l_choice]]
     picked = st.selectbox("Choose a Spell", available_options)
+
+    if available_options:
+        preview_spell = next((s for s in SPELL_LIBRARY[c_choice][l_choice] if s['name'] == picked), None)
+        if preview_spell:
+            p_time = preview_spell.get('time', '1 Action')
+            p_dur = preview_spell.get('duration', 'Instant')
+            p_range = preview_spell.get('range', 'Self')
+            p_school = preview_spell.get('school', '')
+            p_comp = f" ({preview_spell['comp']})" if preview_spell.get('comp') else ""
+            st.caption(f"⏱️ **Time:** {p_time} | 📏 **Range:** {p_range} | ⏳ **Duration:** {p_dur} | 🔮 {p_school}{p_comp}")
+            st.write(preview_spell.get('desc', ''))
 
     if st.button("Add to Character"):
         spell_data = next(s for s in SPELL_LIBRARY[c_choice][l_choice] if s['name'] == picked)
@@ -661,32 +768,198 @@ with st_a1:
             st.warning(f"Gaius already knows {picked}.")
 
 with st_a2:
-    st.header(f"💀 Resonance: {g['meta']['current_ward']}")
-    ward_data = g['ward_spirits'].get(g['meta']['current_ward'], {})
+    current_ward = g['meta'].get('current_ward', 'City of the Dead(The Ancient & Solemn)')
+    st.header(f"👻 Spirits from Beyond: {current_ward}")
+    ward_data = g.get('ward_spirits', {}).get(current_ward, {})
     
     if ward_data:
-        st.info(f"**Archive Frequency:** {ward_data['flavor']}")
-        
-        # We look at spells Gaius actually knows
-        all_known = g.get('known_spells', []) + g.get('known_cantrips', [])
-        
-        for spell in all_known:
-            spell_name = spell['name']
-            # Check if this Ward has a specific ghost for this spell
-            spirit = ward_data['spells'].get(spell_name)
-            
-            with st.container(border=True):
-                col_s1, col_s2 = st.columns([1, 2])
-                
-                if spirit:
-                    col_s1.markdown(f"**{spell_name}**")
-                    col_s1.caption(f"👻 {spirit['ghost']}")
-                    col_s2.write(f"*{spirit['manifest']}*")
-                else:
-                    col_s1.markdown(f"**{spell_name}**")
-                    col_s2.caption("The Archive is silent for this spell in this Ward...")
+        st.info(f"🔮 **Ward Frequency:** {ward_data.get('flavor', '')}")
     else:
         st.warning("No spirit data found for this Ward yet.")
+
+    with st.expander("📖 College of Spirits: Action Economy & Rules"):
+        st.markdown("""
+        - **Channeling a Spirit (Bonus Action):** When you take a Bonus Action to give a creature Bardic Inspiration, you can roll your Bardic Inspiration die and consult the Spirits from Beyond table.
+        - **Controlled Channeling (Bonus Action):** You can expend one use of your Bardic Inspiration and choose a specific spirit from the table whose number is $\\le$ your Bardic Inspiration die.
+        - **Retention:** You retain the spirit in mind until you unleash it, finish a Short or Long Rest, or roll again on the table (only one spirit in mind at a time).
+        - **Unleashing a Spirit (Magic Action):** Choose a creature within 30 feet that you can see. The spirit takes effect on that target (saving throw DC = your Bard spell save DC).
+        """)
+
+    # --- DYNAMIC BARD STATS ---
+    bard_lvl = g.get('levels', {}).get('Bard', 1)
+    bi_die = "1d6" if bard_lvl < 5 else "1d8" if bard_lvl < 10 else "1d10" if bard_lvl < 15 else "1d12"
+    bi_die_max = 6 if bard_lvl < 5 else 8 if bard_lvl < 10 else 10 if bard_lvl < 15 else 12
+    cha_mod = get_modifier(g.get('stats', {}).get('CHA', 10))
+    cha_sign = f"+{cha_mod}" if cha_mod >= 0 else f"{cha_mod}"
+    spell_stats = calculate_spell_stats(g)
+    save_dc = spell_stats.get('dc', 13)
+    bi_current = g.get('resources', {}).get('bardic_inspiration', 0)
+
+    stat_c1, stat_c2, stat_c3, stat_c4 = st.columns(4)
+    stat_c1.metric("Bardic Inspiration", f"{bi_current} Left")
+    stat_c2.metric("Inspiration Die", bi_die)
+    stat_c3.metric("Charisma Mod", cha_sign)
+    stat_c4.metric("Spell Save DC", f"{save_dc}")
+
+    st.divider()
+
+    # --- CURRENTLY CHANNELED SPIRIT ---
+    channeled = g.get('channeled_spirit')
+    if channeled:
+        with st.container(border=True):
+            top_c1, top_c2 = st.columns([4, 1])
+            with top_c1:
+                st.markdown(f"### 🌀 Channeled Spirit: Roll 🎲 {channeled.get('roll')} — **{channeled.get('mechanic_name')}**")
+                st.caption(f"**Origin Ward:** {channeled.get('ward', current_ward)}")
+            with top_c2:
+                if st.button("💨 Dismiss Spirit", use_container_width=True, key="dismiss_channeled_btn"):
+                    g['channeled_spirit'] = None
+                    save_character(g)
+                    st.rerun()
+
+            man_c1, man_c2 = st.columns(2)
+            with man_c1:
+                with st.container(border=True):
+                    st.markdown(f"#### ⚔️ Combat Spirit: {channeled.get('combat_spirit')}")
+                    c_desc = channeled.get('combat_mechanic', channeled.get('mechanic_desc', ''))
+                    st.markdown(f"**5.5e Combat Mechanic:**  \n{c_desc}")
+                    
+                    # Specific tailored breakdown for Gaius
+                    r_num = channeled.get('roll')
+                    if r_num == 1:
+                        st.caption(f"💖 *Beloved:* Target regains **{bi_die} + {cha_mod}** HP.")
+                    elif r_num == 2:
+                        st.caption(f"🎯 *Sharpshooter:* Target takes **{bi_die} + {cha_mod}** Force damage.")
+                    elif r_num == 3:
+                        st.caption(f"🛡️ *Avenger:* Melee attacker takes **{bi_die}** Force damage.")
+                    elif r_num == 4:
+                        st.caption("⚡ *Renegade:* Target can use Reaction to teleport up to 30 ft.")
+                    elif r_num == 5:
+                        st.caption("👁️ *Fortune Teller:* Target gains Advantage on D20 Tests until start of your next turn.")
+                    elif r_num == 6:
+                        st.caption(f"🏃 *Wayfarer:* Target gains **{bi_die} + {bard_lvl}** Temp HP and +10 ft Speed while active.")
+
+                    if r_num in [1, 2, 3, 6]:
+                        if st.button(f"🎲 Roll Combat Value ({bi_die})", key="roll_combat_die"):
+                            die_val = random.randint(1, bi_die_max)
+                            if r_num == 1:
+                                total = die_val + cha_mod
+                                st.success(f"💖 **Beloved:** Rolled {die_val} + {cha_mod} (CHA) = **{total} HP** restored to target!")
+                            elif r_num == 2:
+                                total = die_val + cha_mod
+                                st.error(f"🎯 **Sharpshooter:** Rolled {die_val} + {cha_mod} (CHA) = **{total} Force damage** dealt!")
+                            elif r_num == 3:
+                                st.error(f"🛡️ **Avenger:** Rolled **{die_val} Force damage** returned on melee hit!")
+                            elif r_num == 6:
+                                total = die_val + bard_lvl
+                                st.info(f"🏃 **Wayfarer:** Rolled {die_val} + {bard_lvl} (Bard Lv) = **{total} Temp HP** granted!")
+
+                    if st.button(f"💥 Unleash Combat: {channeled.get('combat_spirit')}", use_container_width=True, type="primary", key="unleash_combat_btn"):
+                        sp_name = channeled.get('combat_spirit')
+                        mech_name = channeled.get('mechanic_name')
+                        g['channeled_spirit'] = None
+                        save_character(g)
+                        st.success(f"⚔️ Unleashed Combat Spirit **{sp_name}** ({mech_name}) upon target within 30 ft! (Magic Action consumed)")
+                        st.rerun()
+
+            with man_c2:
+                with st.container(border=True):
+                    st.markdown(f"#### 🎭 RP / Social Spirit: {channeled.get('rp_spirit')}")
+                    rp_desc = channeled.get('rp_mechanic', '')
+                    st.markdown(f"**RP / Social Mechanic:**  \n{rp_desc}")
+                    st.caption("Out-of-combat social manipulation, investigation, or utility.")
+
+                    if st.button(f"🎭 Unleash RP: {channeled.get('rp_spirit')}", use_container_width=True, key="unleash_rp_btn"):
+                        sp_name = channeled.get('rp_spirit')
+                        mech_name = channeled.get('mechanic_name')
+                        g['channeled_spirit'] = None
+                        save_character(g)
+                        st.success(f"🎭 Unleashed RP / Social Spirit **{sp_name}** ({mech_name})! Active Effect: {rp_desc}")
+                        st.rerun()
+    else:
+        st.info("🧘 **No spirit channeled in mind.** Expend a Bardic Inspiration to call upon the spirits of this Ward below.")
+
+    st.subheader("⚡ Channel a Spirit")
+    ch_col1, ch_col2 = st.columns(2)
+
+    spirits_list = ward_data.get('spirits', [])
+
+    with ch_col1:
+        st.markdown("**🎲 Random Channeling (Bonus Action)**")
+        st.caption("Roll your Bardic Inspiration die to contact a random spirit from the current ward.")
+        expend_bi_random = st.checkbox("Expend 1 Bardic Inspiration", value=(bi_current > 0), key="expend_bi_rand")
+        if st.button("🎲 Roll Spirits from Beyond (1d6)", use_container_width=True):
+            if expend_bi_random and bi_current > 0:
+                g['resources']['bardic_inspiration'] -= 1
+            roll_val = random.randint(1, min(6, bi_die_max))
+            matching_spirit = next((s for s in spirits_list if s.get('roll') == roll_val), None)
+            if matching_spirit:
+                g['channeled_spirit'] = {**matching_spirit, "ward": current_ward}
+                save_character(g)
+                st.success(f"🎲 Rolled {roll_val}! Channeled **{matching_spirit['combat_spirit']}** / **{matching_spirit['rp_spirit']}** ({matching_spirit['mechanic_name']})")
+                st.rerun()
+            else:
+                st.warning(f"No spirit entry found for roll {roll_val}.")
+
+    with ch_col2:
+        st.markdown("**✨ Controlled Channeling (Bonus Action)**")
+        st.caption("Choose any spirit whose number is $\\le$ your Bardic Inspiration die.")
+        spirit_options = [f"{s['roll']}: {s['combat_spirit']} / {s['rp_spirit']} ({s['mechanic_name']})" for s in spirits_list]
+        selected_option = st.selectbox("Select Spirit to Channel", options=spirit_options if spirit_options else ["None"], key="ctrl_chan_select")
+        expend_bi_ctrl = st.checkbox("Expend 1 Bardic Inspiration", value=(bi_current > 0), key="expend_bi_ctrl")
+        if st.button("✨ Channel Chosen Spirit", use_container_width=True):
+            if spirit_options and selected_option != "None":
+                selected_roll = int(selected_option.split(":")[0])
+                matching_spirit = next((s for s in spirits_list if s.get('roll') == selected_roll), None)
+                if matching_spirit:
+                    if expend_bi_ctrl and bi_current > 0:
+                        g['resources']['bardic_inspiration'] -= 1
+                    g['channeled_spirit'] = {**matching_spirit, "ward": current_ward}
+                    save_character(g)
+                    st.success(f"✨ Controlled Channeling: Channeled **{matching_spirit['combat_spirit']}** / **{matching_spirit['rp_spirit']}** ({matching_spirit['mechanic_name']})")
+                    st.rerun()
+
+    st.divider()
+
+    # --- SPIRITS TABLE FOR CURRENT WARD ---
+    st.subheader(f"📜 Spirits of {current_ward}")
+    for s in spirits_list:
+        with st.container(border=True):
+            hdr_col1, hdr_col2 = st.columns([4, 1])
+            with hdr_col1:
+                st.markdown(f"### 🎲 {s['roll']}. {s['mechanic_name']}")
+            with hdr_col2:
+                if st.button("✨ Channel", key=f"quick_chan_{s['roll']}", use_container_width=True):
+                    g['channeled_spirit'] = {**s, "ward": current_ward}
+                    save_character(g)
+                    st.rerun()
+
+            c_sub1, c_sub2 = st.columns(2)
+            with c_sub1:
+                st.markdown(f"⚔️ **Combat Spirit:** {s['combat_spirit']}")
+                st.markdown(f"*{s.get('combat_mechanic', s.get('mechanic_desc', ''))}*")
+            with c_sub2:
+                st.markdown(f"🎭 **RP / Social Spirit:** {s['rp_spirit']}")
+                st.markdown(f"*{s.get('rp_mechanic', '')}*")
+
+    # --- BROWSE OTHER WARDS ---
+    with st.expander("🗺️ Browse Spirits of Other Waterdeep Wards"):
+        all_wards = list(g.get('ward_spirits', {}).keys())
+        other_wards = [w for w in all_wards if w != current_ward]
+        browse_ward = st.selectbox("Select Ward to Inspect", options=other_wards if other_wards else all_wards, key="browse_ward_select")
+        b_data = g.get('ward_spirits', {}).get(browse_ward, {})
+        if b_data:
+            st.info(f"🔮 **{browse_ward} Frequency:** {b_data.get('flavor', '')}")
+            if st.button(f"📍 Move Gaius to {browse_ward}", key="move_to_browse_ward"):
+                g['meta']['current_ward'] = browse_ward
+                save_character(g)
+                st.rerun()
+            for bs in b_data.get('spirits', []):
+                with st.container(border=True):
+                    st.markdown(f"**🎲 {bs['roll']}. {bs['mechanic_name']}**")
+                    bc1, bc2 = st.columns(2)
+                    bc1.markdown(f"⚔️ **Combat:** {bs['combat_spirit']}  \n*{bs.get('combat_mechanic', bs.get('mechanic_desc', ''))}*")
+                    bc2.markdown(f"🎭 **RP / Social:** {bs['rp_spirit']}  \n*{bs.get('rp_mechanic', '')}*")
 
 with st_a3:
     st.header("🎵 Resonance Catalog")
@@ -732,22 +1005,57 @@ with st_c1:
     
     # Display All Skills 
     st.subheader("Skills")
+    st.caption("● Proficient | ◆ Expertise | ○ Jack of All Trades")
     skill_cols = st.columns(3)
     for i, (name, data) in enumerate(all_skills.items()):
-        skill_cols[i % 3].write(f"{data['prof']} **{name}:** +{data['bonus']}")
+        sign = "+" if data['bonus'] >= 0 else ""
+        skill_cols[i % 3].write(f"{data['prof']} **{name}:** {sign}{data['bonus']}")
     
     st.divider()
-    col_p1, col_p2 = st.columns(2)
+    col_p1, col_p2, col_p3 = st.columns(3)
     
     with col_p1:
+        st.subheader("🎓 Expertise")
+        expertise_list = g['proficiencies'].get('expertise', [])
+        if expertise_list:
+            for exp in expertise_list:
+                st.write(f"- ◆ **{exp}**")
+        else:
+            st.caption("None selected yet")
+
+    with col_p2:
         st.subheader("🛠️ Tools")
         for tool in g['proficiencies'].get('tools', []):
             st.write(f"- {tool}")
             
-    with col_p2:
+    with col_p3:
         st.subheader("🗣️ Languages")
         for lang in g['proficiencies'].get('languages', []):
             st.write(f"- {lang}")
+            
+    with st.expander("⚙️ Quick Manage Proficiencies & Expertise"):
+        current_profs = g['proficiencies'].get('skills', [])
+        current_exp = g['proficiencies'].get('expertise', [])
+        all_skill_names = [
+            "Acrobatics", "Animal Handling", "Arcana", "Athletics", "Deception",
+            "History", "Insight", "Intimidation", "Investigation", "Medicine",
+            "Nature", "Perception", "Performance", "Persuasion", "Religion",
+            "Sleight of Hand", "Stealth", "Survival"
+        ]
+        qm_col1, qm_col2 = st.columns(2)
+        with qm_col1:
+            updated_profs = st.multiselect("Proficient Skills", options=all_skill_names, default=[s for s in current_profs if s in all_skill_names], key="qm_profs")
+        with qm_col2:
+            updated_exp = st.multiselect("Expertise Skills (Doubled)", options=all_skill_names, default=[s for s in current_exp if s in all_skill_names], key="qm_exp")
+        if st.button("Save Skills & Expertise", key="btn_save_skills"):
+            g['proficiencies']['skills'] = updated_profs
+            g['proficiencies']['expertise'] = updated_exp
+            for s in updated_exp:
+                if s not in g['proficiencies']['skills']:
+                    g['proficiencies']['skills'].append(s)
+            save_character(g)
+            st.success("Updated proficiencies and expertise!")
+            st.rerun()
             
 
 with st_c2:
@@ -791,9 +1099,15 @@ with st_c3:
     # Class Features Header
     st.subheader("📜 Class & Racial Features")
     # 💀 Subclass Header
-    warlock_sub = g['subclasses'].get('Warlock')
+    bard_sub = g.get('subclasses', {}).get('Bard')
+    warlock_sub = g.get('subclasses', {}).get('Warlock')
+    sub_headers = []
+    if bard_sub:
+        sub_headers.append(f"Bard Subclass: **{bard_sub}**")
     if warlock_sub:
-        st.subheader(f"Patron: {warlock_sub}")
+        sub_headers.append(f"Patron: **{warlock_sub}**")
+    if sub_headers:
+        st.markdown(" • ".join(sub_headers))
 
     # 🔄 Loop through all features and group them by Source
     # This automatically handles both Bard and Warlock features

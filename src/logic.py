@@ -13,14 +13,18 @@ def get_modifier(score):
 def get_proficiency_bonus(levels):
     """
     Automates proficiency scaling.
-    Levels 1-4: +2 | 5-8: +3 | etc.
+    Levels 1-4: +2 | 5-8: +3 | 9-12: +4 | 13-16: +5 | 17-20: +6
     """
     total_level = sum(levels.values())
     if total_level < 5:
         return 2
     elif total_level < 9:
         return 3
-    return 4
+    elif total_level < 13:
+        return 4
+    elif total_level < 17:
+        return 5
+    return 6
 
 def calculate_spell_stats(char_data):
     """
@@ -48,6 +52,9 @@ def short_rest(char_data, healing_amount=0):
         maximum = char_data["vitals"]["hp_max"]
         char_data["vitals"]["hp_current"] = min(current + healing_amount, maximum)
         
+    if "channeled_spirit" in char_data:
+        char_data["channeled_spirit"] = None
+        
     return char_data
 
 def long_rest(char_data):
@@ -67,6 +74,9 @@ def long_rest(char_data):
     regain_amount = max(1, hd_max // 2)
     char_data["vitals"]["hit_dice_current"] = min(hd_max, hd_current + regain_amount)
     
+    if "channeled_spirit" in char_data:
+        char_data["channeled_spirit"] = None
+    
     return char_data
 
 def calculate_saves(char_data):
@@ -80,8 +90,10 @@ def calculate_saves(char_data):
     return saves
 
 def calculate_all_skills(char_data):
-    """Calculates all 18 standard D&D skills ."""
+    """Calculates all 18 standard D&D skills with proficiency, expertise, and Jack of All Trades."""
     prof = get_proficiency_bonus(char_data['levels'])
+    expertise_skills = char_data.get('proficiencies', {}).get('expertise', [])
+    prof_skills = char_data.get('proficiencies', {}).get('skills', [])
     skill_map = {
         "Acrobatics": "DEX", "Animal Handling": "WIS", "Arcana": "INT",
         "Athletics": "STR", "Deception": "CHA", "History": "INT",
@@ -93,9 +105,12 @@ def calculate_all_skills(char_data):
     skills = {}
     for skill, stat in skill_map.items():
         base_mod = get_modifier(char_data['stats'][stat])
-        is_prof = skill in char_data['proficiencies']['skills']
-        # Automated math for Proficiency and Jack of All Trades (Bard 2+)
-        if is_prof:
+        is_expert = skill in expertise_skills
+        is_prof = skill in prof_skills
+        # Expertise (doubled proficiency), standard proficiency, or Jack of All Trades (Bard 2+)
+        if is_expert:
+            skills[skill] = {"bonus": base_mod + (prof * 2), "prof": "◆"}
+        elif is_prof:
             skills[skill] = {"bonus": base_mod + prof, "prof": "●"}
         elif char_data['levels'].get('Bard', 0) >= 2:
             skills[skill] = {"bonus": base_mod + (prof // 2), "prof": "○"}
