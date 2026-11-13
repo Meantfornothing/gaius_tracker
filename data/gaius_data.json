@@ -263,14 +263,14 @@
         "speed": 30,
         "hit_dice": "1d8",
         "hit_dice_max": 4,
-        "hit_dice_current": 2,
+        "hit_dice_current": 4,
         "hp_temp": 0
     },
     "wealth": {
-        "gp": 17
+        "gp": 16
     },
     "resources": {
-        "bardic_inspiration": 0,
+        "bardic_inspiration": 3,
         "slots_bard_l1": 4,
         "slots_pact_l1": 1,
         "slots_bard_l1_max": 4,
@@ -482,15 +482,6 @@
             "desc": "This spell creates an Invisible, mindless, shapeless, Medium force that performs simple tasks at your command until the spell ends. The servant springs into existence in an unoccupied space on the ground within range. It has AC 10, 1 Hit Point, and a Strength of 2, and it can\u2019t attack. If it drops to 0 Hit Points, the spell ends. Once on each of your turns as a Bonus Action, you can mentally command the servant to move up to 15 feet and interact with an object. The servant can perform simple tasks that a human could do, such as fetching things, cleaning, mending, folding clothes, lighting fires, serving food, and pouring drinks. Once you give the command, the servant performs the task to the best of its ability until it completes the task, then waits for your next command. If you command the servant to perform a task that would move it more than 60 feet away from you, the spell ends."
         },
         {
-            "name": "Healing Word",
-            "school": "Abjuration",
-            "time": "Bonus Action",
-            "range": "60 feet",
-            "comp": "V",
-            "duration": "Instantaneous",
-            "desc": "A creature of your choice that you can see within range regains Hit Points equal to 2d4 plus your spellcasting ability modifier. **Using a Higher-Level Spell Slot.** The healing increases by 2d4 for each spell slot level above 1."
-        },
-        {
             "name": "Sleep",
             "school": "Enchantment",
             "time": "Action",
@@ -525,6 +516,15 @@
             "comp": "V, S, M (a bit of fleece)",
             "duration": "Concentration, up to 1 minute",
             "desc": "You attempt to craft an illusion in the mind of a creature you can see within range. The target makes an Intelligence saving throw. On a failed save, you create a phantasmal object, creature, or other phenomenon that is no larger than a 10-foot Cube and that is perceivable only to the target for the duration. The phantasm includes sound, temperature, and other stimuli. The target can take a Study action to examine the phantasm with an Intelligence (Investigation) check against your spell save DC. If the check succeeds, the target realizes that the phantasm is an illusion, and the spell ends. While affected by the spell, the target treats the phantasm as if it were real and rationalizes any illogical outcomes from interacting with it. For example, if the target steps through a phantasmal bridge and survives the fall, it believes the bridge exists and something else caused it to fall. An affected target can even take damage from the illusion if the phantasm represents a dangerous creature or hazard. On each of your turns, such a phantasm can deal 2d8 Psychic damage to the target if it is in the phantasm\u2019s area or within 5 feet of the phantasm. The target perceives the damage as a type appropriate to the illusion."
+        },
+        {
+            "name": "Tasha's Hideous Laughter",
+            "school": "Enchantment",
+            "time": "Action",
+            "range": "30 feet",
+            "comp": "V, S, M (a tart and a feather)",
+            "duration": "Concentration, up to 1 minute",
+            "desc": "One creature of your choice that you can see within range makes a Wisdom saving throw. On a failed save, it has the Prone and Incapacitated conditions for the duration. During that time, it laughs uncontrollably if it\u2019s capable of laughter, and it can\u2019t end the Prone condition on itself. At the end of each of its turns and each time it takes damage, it makes another Wisdom saving throw. The target has Advantage on the save if the save is triggered by damage. On a successful save, the spell ends. **Using a Higher-Level Spell Slot.** You can target one additional creature for each spell slot level above 1."
         }
     ],
     "persona": {
