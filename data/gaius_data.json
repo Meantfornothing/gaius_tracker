@@ -197,6 +197,16 @@
             "title": "Gaius Playing Lute in the Morgue",
             "path": "data/1.png",
             "description": "Full image of Gaius"
+        },
+        {
+            "title": "The Broken Rib Plan",
+            "path": "/home/jonashellgren/gaius_tracker/data/3.png",
+            "description": ""
+        },
+        {
+            "title": "Responsibilities",
+            "path": "/home/jonashellgren/gaius_tracker/data/4.png",
+            "description": ""
         }
     ],
     "features": [
