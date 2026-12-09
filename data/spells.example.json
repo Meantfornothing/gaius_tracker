@@ -1,0 +1,40 @@
+{
+    "Bard": {
+        "Cantrips": [
+            {
+                "name": "Example Cantrip",
+                "school": "Illusion",
+                "time": "Action",
+                "range": "30 feet",
+                "comp": "V, S",
+                "duration": "1 minute",
+                "desc": "Placeholder cantrip. Add your own spells to data/spells.json."
+            }
+        ],
+        "Level 1": [
+            {
+                "name": "Example Level 1 Spell",
+                "school": "Enchantment",
+                "time": "Action",
+                "range": "30 feet",
+                "comp": "V, S",
+                "duration": "Instantaneous",
+                "desc": "Placeholder level 1 spell. Add your own spells to data/spells.json."
+            }
+        ]
+    },
+    "Warlock": {
+        "Cantrips": [
+            {
+                "name": "Example Pact Cantrip",
+                "school": "Evocation",
+                "time": "Action",
+                "range": "60 feet",
+                "comp": "V, S",
+                "duration": "Instantaneous",
+                "desc": "Placeholder pact cantrip. Add your own spells to data/spells.json."
+            }
+        ],
+        "Level 1": []
+    }
+}

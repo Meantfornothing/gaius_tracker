@@ -1,0 +1,150 @@
+{
+    "meta": {
+        "name": "Example Character",
+        "species": "Half-Elf",
+        "background": "Physician",
+        "portrait": "",
+        "current_ward": "Old Town"
+    },
+    "bio": {
+        "appearance": "Lean build, practical coat, carrying a worn medical satchel.",
+        "personality": "Calm, observant, and pragmatic.",
+        "notes": "Add your session notes here.",
+        "allies": "Local Apothecary Guild",
+        "enemies": "None yet",
+        "organizations": "Physicians' Guild"
+    },
+    "levels": {
+        "Bard": 3,
+        "Warlock": 1
+    },
+    "subclasses": {
+        "Bard": "Lorekeeper",
+        "Warlock": "Pact of the Archive"
+    },
+    "stats": {
+        "STR": 8,
+        "DEX": 14,
+        "CON": 14,
+        "INT": 11,
+        "WIS": 12,
+        "CHA": 17
+    },
+    "proficiencies": {
+        "saves": [
+            "DEX",
+            "CHA"
+        ],
+        "skills": [
+            "Deception",
+            "Insight",
+            "Performance",
+            "Persuasion",
+            "Medicine",
+            "Investigation",
+            "Perception"
+        ],
+        "expertise": [
+            "Investigation",
+            "Persuasion"
+        ],
+        "tools": [
+            "Alchemist's Supplies"
+        ],
+        "languages": [
+            "Common"
+        ]
+    },
+    "riff_library": [
+        {
+            "name": "Example Riff",
+            "desc": "A haunting melody played on the lute."
+        }
+    ],
+    "media": [],
+    "features": [
+        {
+            "name": "Example Feature",
+            "source": "Class",
+            "desc": "Add your character's class, species, and background features here."
+        }
+    ],
+    "vitals": {
+        "hp_max": 31,
+        "hp_current": 31,
+        "ac": 13,
+        "speed": 30,
+        "hit_dice": "4d8",
+        "hit_dice_max": 4,
+        "hit_dice_current": 4,
+        "hp_temp": 0
+    },
+    "wealth": {
+        "gp": 25.0
+    },
+    "resources": {
+        "bardic_inspiration": 3,
+        "slots_bard_l1": 4,
+        "slots_pact_l1": 1,
+        "slots_bard_l1_max": 4,
+        "slots_pact_l1_max": 1,
+        "slots_bard_l2_max": 2,
+        "slots_pact_l2_max": 0,
+        "slots_bard_l2": 2,
+        "slots_pact_l2": 0
+    },
+    "inventory": [
+        {
+            "name": "Medical Satchel",
+            "weight": 5.0,
+            "quantity": 1
+        },
+        {
+            "name": "Lute",
+            "weight": 2.0,
+            "quantity": 1
+        }
+    ],
+    "known_cantrips": [
+        {
+            "name": "Example Cantrip",
+            "school": "Illusion",
+            "time": "Action",
+            "range": "30 feet",
+            "comp": "V, S",
+            "duration": "1 minute",
+            "desc": "Placeholder cantrip."
+        }
+    ],
+    "known_spells": [
+        {
+            "name": "Example Level 1 Spell",
+            "school": "Enchantment",
+            "time": "Action",
+            "range": "30 feet",
+            "comp": "V, S",
+            "duration": "Instantaneous",
+            "desc": "Placeholder level 1 spell."
+        }
+    ],
+    "persona": {
+        "traits": [
+            "Methodical"
+        ],
+        "behaviors": [
+            "Takes careful notes during conversations"
+        ],
+        "quotes": [
+            "Every symptom tells a story."
+        ],
+        "signature_move": "Consults the archive"
+    },
+    "ward_spirits": {
+        "Old Town": {
+            "flavor": "Quiet cobblestone streets and ancient echoes.",
+            "spirits": []
+        }
+    },
+    "conditions": [],
+    "channeled_spirit": null
+}

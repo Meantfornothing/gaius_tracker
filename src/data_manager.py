@@ -4,13 +4,19 @@ import os
 # This ensures the path is always correct relative to the script location
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_PATH = os.path.join(BASE_DIR, "data", "gaius_data.json")
+EXAMPLE_DATA_PATH = os.path.join(BASE_DIR, "data", "example_data.json")
 
 
 def load_character():
-    """Loads character data from JSON. If file missing, returns None."""
+    """Loads character data from JSON, falling back to example_data.json if missing."""
     if os.path.exists(DATA_PATH):
-        with open(DATA_PATH, "r") as f:
+        with open(DATA_PATH, "r", encoding="utf-8") as f:
             return json.load(f)
+    if os.path.exists(EXAMPLE_DATA_PATH):
+        with open(EXAMPLE_DATA_PATH, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        save_character(data)
+        return data
     return None
 
 def save_character(data):

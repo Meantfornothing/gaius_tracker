@@ -732,40 +732,44 @@ with st_a1:
     st.divider()
     st.subheader("➕ Learn New Magic")
     
-    col_sel1, col_sel2 = st.columns(2)
-    with col_sel1:
-        c_choice = st.selectbox("Select Class", ["Bard", "Warlock"])
-    with col_sel2:
-        l_choice = st.selectbox("Select Level", list(SPELL_LIBRARY[c_choice].keys()))
+    available_classes = [c for c in ["Bard", "Warlock"] if c in SPELL_LIBRARY and SPELL_LIBRARY[c]]
+    if not available_classes:
+        st.info("No spell library loaded. Add your spells to `data/spells.json` (see `data/spells.example.json`).")
+    else:
+        col_sel1, col_sel2 = st.columns(2)
+        with col_sel1:
+            c_choice = st.selectbox("Select Class", available_classes)
+        with col_sel2:
+            l_choice = st.selectbox("Select Level", list(SPELL_LIBRARY[c_choice].keys()))
 
-    available_options = [s['name'] for s in SPELL_LIBRARY[c_choice][l_choice]]
-    picked = st.selectbox("Choose a Spell", available_options)
+        available_options = [s['name'] for s in SPELL_LIBRARY[c_choice][l_choice]]
+        picked = st.selectbox("Choose a Spell", available_options)
 
-    if available_options:
-        preview_spell = next((s for s in SPELL_LIBRARY[c_choice][l_choice] if s['name'] == picked), None)
-        if preview_spell:
-            p_time = preview_spell.get('time', '1 Action')
-            p_dur = preview_spell.get('duration', 'Instant')
-            p_range = preview_spell.get('range', 'Self')
-            p_school = preview_spell.get('school', '')
-            p_comp = f" ({preview_spell['comp']})" if preview_spell.get('comp') else ""
-            st.caption(f"⏱️ **Time:** {p_time} | 📏 **Range:** {p_range} | ⏳ **Duration:** {p_dur} | 🔮 {p_school}{p_comp}")
-            st.write(preview_spell.get('desc', ''))
+        if available_options:
+            preview_spell = next((s for s in SPELL_LIBRARY[c_choice][l_choice] if s['name'] == picked), None)
+            if preview_spell:
+                p_time = preview_spell.get('time', '1 Action')
+                p_dur = preview_spell.get('duration', 'Instant')
+                p_range = preview_spell.get('range', 'Self')
+                p_school = preview_spell.get('school', '')
+                p_comp = f" ({preview_spell['comp']})" if preview_spell.get('comp') else ""
+                st.caption(f"⏱️ **Time:** {p_time} | 📏 **Range:** {p_range} | ⏳ **Duration:** {p_dur} | 🔮 {p_school}{p_comp}")
+                st.write(preview_spell.get('desc', ''))
 
-    if st.button("Add to Character"):
-        spell_data = next(s for s in SPELL_LIBRARY[c_choice][l_choice] if s['name'] == picked)
-        target_list = "known_cantrips" if l_choice == "Cantrips" else "known_spells"
-        
-        if target_list not in g:
-            g[target_list] = []
-        
-        if picked not in [s['name'] for s in g.get(target_list, [])]:
-            g[target_list].append(spell_data)
-            save_character(g)
-            st.success(f"✨ Gaius learned {picked}!")
-            st.rerun()
-        else:
-            st.warning(f"Gaius already knows {picked}.")
+        if available_options and st.button("Add to Character"):
+            spell_data = next(s for s in SPELL_LIBRARY[c_choice][l_choice] if s['name'] == picked)
+            target_list = "known_cantrips" if l_choice == "Cantrips" else "known_spells"
+            
+            if target_list not in g:
+                g[target_list] = []
+            
+            if picked not in [s['name'] for s in g.get(target_list, [])]:
+                g[target_list].append(spell_data)
+                save_character(g)
+                st.success(f"✨ {g['meta'].get('name', 'Character')} learned {picked}!")
+                st.rerun()
+            else:
+                st.warning(f"{g['meta'].get('name', 'Character')} already knows {picked}.")
 
 with st_a2:
     current_ward = g['meta'].get('current_ward', 'City of the Dead(The Ancient & Solemn)')
